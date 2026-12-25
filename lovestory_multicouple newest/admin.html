@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="uz">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#fff5f7">
+    <title>LoveStory — Super Admin</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="admin.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+    <div class="admin-shell">
+        <header><a class="brand" href="index.html">♥ LoveStory</a><span class="admin-label">SUPER ADMIN</span><button
+                id="logout" class="ghost hidden">Chiqish</button></header>
+        <main>
+            <section id="loading" class="panel">
+                <p>Admin ruxsati tekshirilmoqda…</p>
+            </section>
+            <section id="login" class="panel hidden">
+                <p class="eyebrow">PRIVATE CONTROL CENTER</p>
+                <h1>Super Admin</h1>
+                <p class="muted">Admin akkauntingiz bilan kiring.</p>
+                <form id="loginForm"><label>Email<input id="email" type="email" required
+                            autocomplete="username"></label><label>Parol<input id="password" type="password" required
+                            autocomplete="current-password"></label><button class="primary"
+                        type="submit">Kirish</button></form>
+                <p id="loginMessage" class="message"></p>
+            </section>
+            <section id="denied" class="panel hidden">
+                <h1>Ruxsat yo‘q</h1>
+                <p>Bu hisob Super Admin sifatida ro‘yxatdan o‘tmagan.</p><a href="index.html">Asosiy sahifaga
+                    qaytish</a>
+            </section>
+            <section id="dashboard" class="hidden">
+                <div class="heading">
+                    <div>
+                        <p class="eyebrow">CONTROL CENTER</p>
+                        <h1>LoveStory boshqaruvi</h1>
+                        <p class="muted">Yagona Super Admin boshqaruv paneli.</p>
+                    </div><button id="refresh" class="ghost">Yangilash ↻</button>
+                </div>
+                <div class="metrics">
+                    <article><span>Faol foydalanuvchilar</span><strong id="activeUsers">—</strong><small>Oxirgi 2
+                            daqiqada</small></article>
+                    <article><span>Bugungi tashrifchilar</span><strong id="todayVisitors">—</strong><small>Noyob
+                            brauzerlar</small></article>
+                    <article><span>Jami tashrifchilar</span><strong id="totalVisitors">—</strong><small>Noyob brauzer
+                            ID</small></article>
+                    <article><span>Ro‘yxatdan o‘tganlar</span><strong id="totalUsers">—</strong><small>Auth
+                            hisoblari</small></article>
+                    <article><span>Juftliklar</span><strong id="totalCouples">—</strong><small>Love Story’lar</small>
+                    </article>
+                    <article><span>Xotiralar</span><strong id="totalMemories">—</strong><small>Yuklangan
+                            xotiralar</small></article>
+                </div>
+                <nav class="tabs"><button class="tab active" data-tab="users">Foydalanuvchilar</button><button
+                        class="tab" data-tab="couples">Juftliklar</button><button class="tab"
+                        data-tab="announcements">E’lonlar</button><button class="tab" data-tab="logs">Xavfsizlik
+                        jurnali</button></nav>
+                <section class="panel tab-panel" id="tab-users">
+                    <div class="panel-head">
+                        <h2>Foydalanuvchilar</h2>
+                        <div class="inline-tools"><input id="userSearch"
+                                placeholder="Email yoki UUID bo‘yicha qidirish"><button id="searchUsers"
+                                class="ghost">Qidirish</button></div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Email</th>
+                                    <th>Ro‘yxatdan o‘tgan</th>
+                                    <th>Oxirgi kirish</th>
+                                    <th>Holat</th>
+                                    <th>Amal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersRows">
+                                <tr>
+                                    <td colspan="5">Yuklanmoqda…</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="footnote">Bloklangan foydalanuvchi juftlik ma’lumotlariga kira olmaydi va yangi juftlik
+                        yarata olmaydi. Super Admin hisobini bloklash mumkin emas.</p>
+                </section>
+                <section class="panel tab-panel hidden" id="tab-couples">
+                    <div class="panel-head">
+                        <h2>Juftliklar</h2><button id="loadCouples" class="ghost">Yangilash</button>
+                    </div>
+                    <div id="couplesList" class="couples-list">Yuklanmoqda…</div>
+                </section>
+                <section class="panel tab-panel hidden" id="tab-announcements">
+                    <h2>Yangi e’lon</h2>
+                    <p class="muted announcement-hint">Sarlavha va xabarni istalgan tilda yozing. Ular o'zbek, ingliz va rus tillariga tarjima qilinadi. Tarjima uchun matn Google Translate'ga yuboriladi.</p>
+                    <form id="announcementForm" class="announcement-form">
+                        <fieldset class="announcement-language">
+                            <label>Sarlavha<input id="announcementTitle" maxlength="120" required placeholder="Sarlavha"></label>
+                            <label>Xabar<textarea id="announcementBody" maxlength="2000" rows="3" required placeholder="Xabar matni"></textarea></label>
+                        </fieldset>
+                                                <button id="publishAnnouncement" class="primary" type="submit">Uch tilda e’lonni
+                            yuborish</button>
+                        <p id="announcementTranslationStatus" class="message" aria-live="polite"></p>
+                    </form>
+                    <h2 class="subheading">Faol e’lonlar</h2>
+                    <div id="announcementsList" class="couples-list">Yuklanmoqda…</div>
+                    <p class="footnote">Uchala til matni birgalikda saqlanadi. Foydalanuvchi sayt tilini o‘zgartirganda
+                        mos tarjima darhol ko‘rsatiladi.</p>
+                </section>
+                <section class="panel tab-panel hidden" id="tab-logs">
+                    <div class="panel-head">
+                        <h2>Admin amallari tarixi</h2><button id="loadLogs" class="ghost">Yangilash</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Vaqt</th>
+                                    <th>Amal</th>
+                                    <th>Foydalanuvchi ID</th>
+                                    <th>Tafsilot</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logsRows">
+                                <tr>
+                                    <td colspan="4">Yuklanmoqda…</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+                <p id="dashboardMessage" class="message"></p>
+                <p class="footnote">Hisobni butunlay o‘chirish bu versiyada yo‘q: xotiralar va fayllarni tasodifan
+                    yo‘qotmaslik uchun avval bloklash ishlatiladi. Account deletion keyin server-side Edge Function
+                    bilan qo‘shiladi.</p>
+            </section>
+        </main>
+    </div>
+    <script src="admin.js"></script>
+</body>
+
+</html>

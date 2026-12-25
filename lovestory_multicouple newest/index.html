@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fff5f7">
+  <title>LoveStory — Ikki qalb, bitta hikoya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=cinema-3">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<dialog id="languageEntry" class="language-entry" aria-labelledby="languageEntryTitle"><div class="language-entry-inner"><span class="language-entry-mark" aria-hidden="true">♥</span><p class="language-entry-kicker">LOVESTORY</p><h2 id="languageEntryTitle">Tilni tanlang · Choose a language · Выберите язык</h2><div class="language-entry-options"><button type="button" data-entry-language="uz" lang="uz">O‘zbekcha</button><button type="button" data-entry-language="en" lang="en">English</button><button type="button" data-entry-language="ru" lang="ru">Русский</button></div></div></dialog>
+  <div id="siteAnnouncements" class="announcement-overlay hidden" aria-live="polite" aria-hidden="true">
+    <div class="announcement-backdrop" data-announcement-close></div>
+    <section class="announcement-dialog" role="dialog" aria-modal="true" aria-labelledby="announcementHeading">
+      <button class="announcement-close" type="button" aria-label="E’lonni yopish" data-announcement-close>×</button>
+      <div class="announcement-kicker">♥ LOVESTORY YANGILIKLARI</div>
+      <div id="announcementItems"></div>
+    </section>
+  </div>
+  <div class="hearts-bg" aria-hidden="true">
+    <span>♥</span><span>♡</span><span>♥</span><span>♡</span><span>♥</span><span>♡</span><span>♥</span><span>♡</span>
+  </div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="LoveStory bosh sahifa"><span>♥</span> LoveStory</a>
+    <nav id="publicNav"><a href="#how">Qanday ishlaydi?</a><a href="#auth">Kirish</a></nav>
+    <div class="user-nav hidden" id="userNav">
+      <span id="userEmail"></span>
+      <button class="soft-btn" id="logoutBtn" type="button">Chiqish</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-pill"><span>♥</span> YOUR LITTLE WORLD</div>
+      <h1>Ikki qalb.<br><em>Bitta hikoya.</em></h1>
+      <p class="hero-copy">Eng qadrli lahzalaringiz, suratlaringiz va so‘zlaringiz uchun faqat ikkingizga tegishli kichik olam.</p>
+      <a class="primary-btn hero-cta" href="#auth">O‘z Love Story’ingni yarat <span>♡</span></a>
+      <div class="hero-hearts" aria-hidden="true"><span>♥</span><span>♡</span><span>♥</span></div>
+    </section>
+
+    <section class="how-section" id="how">
+      <div class="section-tag">SODDA. SHAXSIY. SIZNIKI.</div>
+      <h2>Hikoyangizni birga yarating</h2>
+      <div class="steps">
+        <article><b>01</b><span class="step-icon">♡</span><h3>Hisob yarating</h3><p>Email orqali ro‘yxatdan o‘ting va o‘z makoningizni oching.</p></article>
+        <article><b>02</b><span class="step-icon">✉</span><h3>Sevganingizni taklif qiling</h3><p>Maxsus kod yoki havolani yuboring. Ikkinchi inson qo‘shilsin.</p></article>
+        <article><b>03</b><span class="step-icon">♥</span><h3>Xotiralarni jamlang</h3><p>Suratlar, videolar, audio va eng go‘zal lahzalarni saqlang.</p></article>
+      </div>
+    </section>
+
+    <section class="auth-section" id="auth">
+      <div class="auth-card">
+        <div class="section-tag">WELCOME TO LOVESTORY</div>
+        <h2>Bu hikoya sizniki.</h2>
+        <p class="muted">Kirish yoki yangi hisob yaratish orqali boshlang.</p>
+        <div class="auth-tabs">
+          <button class="auth-tab active" data-auth-tab="login" type="button">Kirish</button>
+          <button class="auth-tab" data-auth-tab="signup" type="button">Ro‘yxatdan o‘tish</button>
+        </div>
+        <form id="authForm" class="auth-form">
+          <label id="displayNameWrap" class="hidden">To‘liq ismingiz<input id="displayName" autocomplete="name" maxlength="60" placeholder="Masalan: Fazliddin Aminov"></label>
+          <label id="usernameWrap" class="hidden">Username<input id="username" type="text" autocomplete="username" minlength="3" maxlength="24" autocapitalize="none" spellcheck="false" placeholder="masalan: fazliddin"></label>
+          <label id="signupEmailWrap" class="hidden">Email manzil<input id="signupEmail" type="email" autocomplete="email" placeholder="you@example.com"></label>
+          <label id="loginIdentifierWrap">Username yoki email<input id="identifier" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="Username yoki email manzilingiz"></label>
+          <label>Parol<input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Kamida 6 ta belgi"></label>
+          <button class="primary-btn full" id="authSubmit" type="submit">Kirish ♡</button>
+        </form>
+        <p id="authMessage" class="form-message" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="workspace" class="workspace hidden">
+      <div class="workspace-heading">
+        <div><div class="section-tag">YOUR PRIVATE SPACE</div><h2>Salom, <span id="welcomeName">siz</span>! <i>♡</i></h2></div>
+        <span class="private-chip">🔒 Faqat sizlar uchun</span>
+      </div>
+
+      <section id="setupPanel" class="setup-card hidden">
+        <div class="section-tag">LET'S MAKE IT YOURS</div>
+        <h3 id="setupTitle">O‘z Love Story’ingni yarat</h3>
+        <p class="muted" id="setupDescription">Ismlaringizni va hikoyangiz boshlangan sanani kiriting.</p>
+        <div id="createCoupleBox">
+          <form id="createCoupleForm" class="setup-form">
+            <div class="form-grid">
+              <label>Sizning ismingiz<input id="partnerOne" maxlength="60" readonly aria-readonly="true" required placeholder="Profilingizdan olinadi"><small class="profile-name-note">Ismingiz akkauntingiz profilidan avtomatik olinadi.</small></label>
+              <label>Juftingizning ismi<input id="partnerTwo" maxlength="60" required placeholder="Masalan: Madina"></label>
+            </div>
+            <label>Hikoyangiz boshlangan sana<input id="coupleDate" type="date" required></label>
+            <label>Hikoyangiz haqida <span class="optional">(ixtiyoriy)</span><textarea id="coupleStory" rows="3" maxlength="1200" placeholder="Qanday tanishgansiz? Bu yerga o‘z hikoyangizni yozing..."></textarea></label>
+            <button class="primary-btn" id="createCoupleBtn" type="submit">Bizning hikoyamizni yaratish ♥</button>
+          </form>
+        </div>
+        <div class="join-divider"><span>yoki</span></div>
+        <form id="joinCoupleForm" class="join-form">
+          <label>Sizga yuborilgan taklif kodini kiriting<input id="inviteCode" maxlength="20" placeholder="Masalan: A1B2C3D4" autocomplete="one-time-code"></label>
+          <button class="outline-btn" type="submit">Taklifga qo‘shilish</button>
+        </form>
+        <p id="setupMessage" class="form-message"></p>
+      </section>
+
+      <section id="couplePanel" class="couple-panel hidden">
+        <div class="couple-cover couple-cover-cinematic">
+          <canvas class="couple-canvas" id="coupleCanvas" aria-hidden="true"></canvas>
+          <div class="couple-cover-vignette" aria-hidden="true"></div>
+          <div class="cover-heart">♥</div>
+          <div class="section-tag">OUR LOVE STORY</div>
+          <h2 id="coupleTitle" class="couple-title-accessible">Sizning hikoyangiz</h2>
+          <p id="coupleStoryText" class="couple-story-visible"></p>
+          <div class="couple-counter"><strong id="daysTogether">0</strong><span>kundan beri birgasiz</span></div>
+          <div class="cover-date" id="coupleSince"></div>
+        </div>
+
+        <div class="invite-card" id="inviteCard">
+          <div><div class="section-tag">SHARE YOUR LITTLE WORLD</div><h3>Juftingizni taklif qiling</h3><p class="muted">Kodni yuboring. U ro‘yxatdan o‘tib, shu hikoyaga qo‘shila oladi.</p></div>
+          <div class="invite-actions"><code id="inviteCodeDisplay">••••••••</code><button class="outline-btn" id="copyInviteBtn" type="button">Kodni nusxalash</button><button class="soft-btn" id="copyInviteLinkBtn" type="button">Taklif havolasini nusxalash</button></div>
+          <p id="inviteStatus" class="form-message"></p>
+        </div>
+
+
+        <section class="movie-night-card" id="movieNight">
+          <span class="movie-night-art" aria-hidden="true"></span>
+          <div class="movie-night-copy">
+            <svg class="cinema-icon" aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+              <path d="M5 16h30v15a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3Z"/>
+              <g transform="rotate(-12 5 16)">
+                <rect x="5" y="9" width="30" height="7" rx="1.5"/>
+                <path d="m10 9 5 7m4-7 5 7m4-7 5 7"/>
+              </g>
+              <path fill="currentColor" stroke="none" d="M20 31c-2-2-7-5-7-8a3.8 3.8 0 0 1 7-2 3.8 3.8 0 0 1 7 2c0 3-5 6-7 8Z"/>
+            </svg>
+            <div class="section-tag">A LITTLE DATE NIGHT</div>
+            <h2>Birga kino <span>♡</span></h2>
+            <p>Masofada bo‘lsangiz ham, bir vaqtda kino tomosha qilish uchun kichik makoningiz.</p>
+          </div>
+          <div class="movie-night-actions" id="movieRoomActions">
+            <button class="primary-btn" id="createMovieRoom" type="button">♥ Xona yaratish</button>
+            <button class="outline-btn" id="showJoinMovieRoom" type="button">Xonaga qo‘shilish</button>
+          </div>
+          <div class="movie-code-panel hidden" id="movieJoinCodePanel">
+            <label for="movieJoinCode">Juftingiz yuborgan kod</label>
+            <input id="movieJoinCode" type="text" maxlength="6" minlength="6" placeholder="A1B2C3" autocomplete="off" autocapitalize="characters">
+            <button class="primary-btn" id="joinMovieRoom" type="button">Xonaga kirish</button>
+            <p id="movieJoinMessage" aria-live="polite"></p>
+          </div>
+          </section>
+
+        <section class="memories-section">
+          <div class="section-heading"><div><div class="section-tag">THE LITTLE THINGS MATTER</div><h2>Bizning xotiralar<span>♡</span></h2></div><p class="muted">Har bir surat — bir hikoya.</p></div>
+          <section id="uploadPanel" class="upload-panel">
+            <h3>Yangi xotira qo‘shish <span>＋</span></h3>
+            <form id="memoryForm">
+              <label class="dropzone" for="mediaFile"><strong>＋ Faylni tanlang</strong><span>Rasm, video yoki audio · maksimal 50 MB</span><input id="mediaFile" type="file" accept="image/*,video/*,audio/*" required></label>
+              <div id="filePreview" class="file-preview"></div>
+              <div class="form-grid">
+                <label>Xotira nomi<input id="title" maxlength="100" placeholder="Birinchi uchrashuvimiz"></label>
+                <label>Sana<input id="memoryDate" type="date" required></label>
+              </div>
+              <label>Bu lahza haqida yozing<textarea id="caption" rows="3" maxlength="2000" placeholder="Nimani his qilgandingiz?"></textarea></label>
+              <button class="primary-btn" id="saveMemory" type="submit">Xotirani saqlash ♥</button>
+              <p id="uploadMessage" class="form-message"></p>
+            </form>
+          </section>
+          <div class="filter-row"><span id="memoryCount">0 TA XOTIRA</span><select id="sortSelect"><option value="newest">Eng yangilari</option><option value="oldest">Eng eskilari</option></select></div>
+          <div id="memoryGrid" class="memory-grid"><div class="empty-state">Birinchi xotirangizni qo‘shing. ♡</div></div>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <footer>MADE WITH <span>♥</span> FOR TWO</footer>
+
+  <div id="lightbox" class="lightbox" aria-hidden="true">
+    <div class="lightbox-backdrop" data-lightbox-close></div>
+    <section class="lightbox-dialog" role="dialog" aria-modal="true" aria-label="Xotira ko‘rish">
+      <button id="lightboxClose" class="lightbox-close" type="button" aria-label="Yopish">×</button>
+      <button id="lightboxPrev" class="lightbox-nav lightbox-prev" type="button">‹</button>
+      <div class="lightbox-content"><div id="lightboxMedia" class="lightbox-media"></div><div class="lightbox-caption"><div id="lightboxDate" class="memory-date"></div><h3 id="lightboxTitle"></h3><p id="lightboxText"></p><div id="lightboxPosition" class="lightbox-position"></div></div></div>
+      <button id="lightboxNext" class="lightbox-nav lightbox-next" type="button">›</button>
+    </section>
+  </div>
+  <div id="toast" class="toast"></div>
+  <script src="app.js?v=workspace-cache-4"></script>
+</body>
+</html>
