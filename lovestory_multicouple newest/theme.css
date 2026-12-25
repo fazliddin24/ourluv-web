@@ -95,6 +95,10 @@ html[data-theme="dark"] .how-section {
   background: var(--nav) !important;
   border-color: var(--line) !important;
 }
+.story-nav.is-docked {
+  border-radius: 0 0 22px 22px !important;
+  border-top: 0 !important;
+}
 .story-nav::before { background: color-mix(in srgb, var(--bg) 92%, transparent) !important; }
 .story-nav button.active, .story-nav button:hover {
   background: linear-gradient(135deg, #8d3d4d, #6f3140) !important;
@@ -133,4 +137,5 @@ html[data-theme="dark"] .panel, html[data-theme="dark"] .metrics article, html[d
 }
 @media (max-width: 700px) {
   .story-nav { background: var(--nav) !important; }
+  .story-nav.is-docked { border-radius: 0 0 18px 18px !important; }
 }

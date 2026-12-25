@@ -32,7 +32,12 @@ assert(manifest.icons.some(icon => icon.sizes === "192x192"), "192 icon missing"
 assert(manifest.icons.some(icon => icon.sizes === "512x512"), "512 icon missing");
 
 const sw = fs.readFileSync(path.join(SITE, "sw.js"), "utf8");
-assert(sw.includes("lovestory-shell-v6") && sw.includes("index.html"), "Service worker shell missing");
+assert(sw.includes("lovestory-shell-v7") && sw.includes("index.html"), "Service worker shell missing");
+const storyJs = fs.readFileSync(path.join(SITE, "story.js"), "utf8");
+assert(!storyJs.includes("scrollIntoView({ inline: \"center\""), "Story nav should stay still when the active section changes");
+assert(storyJs.includes("is-docked"), "Docked story nav state missing");
+const styleCss = fs.readFileSync(path.join(SITE, "style.css"), "utf8");
+assert(styleCss.includes(".story-nav.is-docked") && styleCss.includes("border-radius:0 0 22px 22px"), "Docked story nav should join the top bar with square top corners");
 const themeCss = fs.readFileSync(path.join(SITE, "theme.css"), "utf8");
 assert(themeCss.includes('url("tulips.jpg") center / cover no-repeat') && themeCss.includes("position: fixed"), "Full-page tulip background missing");
 assert(!themeCss.includes('url("tulips.jpg") right center / auto 100%'), "Small stuck tulip strip should be removed");
