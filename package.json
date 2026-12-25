@@ -1,0 +1,11 @@
+{
+  "name": "ourluv-web",
+  "private": true,
+  "description": "LoveStory — trilingual romantic PWA for couples",
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "build": "node scripts/build.js",
+    "lint": "node scripts/lint.js",
+    "test": "node scripts/test.js"
+  }
+}

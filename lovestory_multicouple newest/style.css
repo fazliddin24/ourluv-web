@@ -360,3 +360,57 @@ body { background: linear-gradient(125deg, rgba(255,248,246,.78), rgba(250,237,2
 .language-entry-options button:hover { background: #fff; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(139,64,99,.13); }
 .language-entry-options button:focus-visible { outline: 3px solid #a94770; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .language-entry-options button { transition: none; } .language-entry-options button:hover { transform: none; } }
+
+/* Persistent UZ / RU / EN switcher */
+:root{--topbar-h:76px;--story-nav-h:72px}
+.topbar{flex-wrap:wrap;row-gap:8px;height:auto;min-height:76px;padding-top:10px;padding-bottom:10px;position:sticky;top:0;z-index:40}
+.topbar-tools{display:flex;align-items:center;gap:8px;margin-left:auto}
+.lang-switch{display:inline-flex;padding:3px;border:1px solid #f0d5de;border-radius:999px;background:rgba(255,255,255,.82);gap:2px}
+.lang-switch button{border:0;background:transparent;color:#a63b62;font-size:11px;font-weight:800;letter-spacing:.6px;padding:6px 9px;border-radius:999px;min-width:36px}
+.lang-switch button.active,.lang-switch button[aria-pressed="true"]{background:#d94f78;color:#fff}
+.lang-switch button:focus-visible{outline:3px solid #a94770;outline-offset:2px}
+.install-btn{border:1px solid #e8b9c8;border-radius:999px;background:#fff;color:#c74670;padding:7px 11px;font-size:11px;font-weight:700}
+.private-story-chip{display:inline-flex;margin:18px 0 10px;padding:8px 14px;border-radius:999px;background:#ffe6ed;color:#c13d68;font-size:11px;font-weight:700;letter-spacing:.4px}
+.story-nav{display:flex;justify-content:center;justify-content:safe center;gap:10px;overflow:auto;padding:12px;margin:0 0 22px;position:sticky;top:var(--topbar-h);z-index:30;border:1px solid rgba(255,255,255,.95);border-radius:28px;background:linear-gradient(145deg,#fff,#ffeaf1);box-shadow:0 14px 34px rgba(157,69,99,.14),inset 0 1px 0 #fff;scrollbar-width:none}
+.story-nav::before{content:"";position:absolute;left:50%;top:-14px;width:100vw;height:calc(100% + 22px);transform:translateX(-50%);background:linear-gradient(180deg,rgba(255,247,248,.96),rgba(255,247,248,.88));z-index:-1;pointer-events:none}
+.story-nav::-webkit-scrollbar{display:none}
+.story-nav button{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;border:1px solid #f0d5de;background:rgba(255,255,255,.92);color:#a63b62;border-radius:999px;padding:13px 18px;font-size:14px;font-weight:700;box-shadow:0 6px 16px rgba(157,69,99,.06)}
+.story-nav button span{font-size:15px;line-height:1}
+.story-nav button.active,.story-nav button:hover{background:linear-gradient(135deg,#ee6c90,#d8466f);border-color:transparent;color:#fff;box-shadow:0 10px 22px rgba(216,70,111,.22)}
+.story-section,.movie-night-card,.memories-section{scroll-margin-top:calc(var(--topbar-h) + var(--story-nav-h) + 18px)}
+.story-section{margin:28px 0 42px}
+.story-form{display:grid;gap:13px;padding:20px;border:1px solid #f2dce3;border-radius:18px;background:rgba(255,255,255,.72);margin-bottom:18px}
+.story-form h3{margin:0;font:700 20px "Playfair Display",serif}
+.story-form label{display:grid;gap:7px;font-size:12px;font-weight:650;color:#735765}
+.story-form input,.story-form textarea,.story-form select{width:100%;min-width:0;border:1px solid #efd7df;background:#fffafb;border-radius:10px;padding:12px;color:#38232c}
+.story-actions{display:flex;gap:8px;flex-wrap:wrap}
+.countdown-grid,.letter-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.countdown-card,.letter-card,.timeline-card{padding:18px;border:1px solid #f2dce3;border-radius:18px;background:rgba(255,255,255,.78);box-shadow:0 10px 28px rgba(157,69,99,.08)}
+.countdown-card h3,.letter-card h3,.timeline-card h3{margin:8px 0;font:700 22px "Playfair Display",serif}
+.countdown-clock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.countdown-clock span{display:grid;place-items:center;padding:10px 4px;border-radius:12px;background:#fff0f4;color:#c74670;font-size:10px;font-weight:700}
+.countdown-clock b{font:700 22px "Playfair Display",serif;color:#d94f78}
+.countdown-today{display:block;margin:12px 0;color:#d94f78;font:700 28px "Playfair Display",serif}
+.timeline-list{display:grid;gap:0;position:relative;padding-left:18px}
+.timeline-list:before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:linear-gradient(#f2a8bf,#f7dce5)}
+.timeline-item{position:relative;padding:0 0 18px 22px}
+.timeline-dot{position:absolute;left:-18px;top:16px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#d94f78;border:1px solid #f0d5de;font-size:11px}
+.timeline-card p,.letter-card p{margin:0 0 12px;color:#806875;font-size:13px;line-height:1.7;white-space:pre-wrap}
+.timeline-photo{display:block;width:100%;padding:0;border:0;background:transparent;margin:0 0 12px;border-radius:14px;overflow:hidden}
+.timeline-photo img{display:block;width:100%;max-height:240px;object-fit:cover}
+.letter-card.mine{background:linear-gradient(145deg,#fff,#ffeef3)}
+.letter-meta{display:flex;justify-content:space-between;gap:10px;color:#a17b89;font-size:11px}
+.install-banner{position:fixed;left:12px;right:12px;bottom:12px;z-index:180;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 16px;border:1px solid #f0d5de;border-radius:18px;background:rgba(255,255,255,.94);box-shadow:0 16px 40px rgba(91,49,70,.16)}
+.install-banner p{margin:4px 0 0;color:#866e79;font-size:12px}
+.install-banner-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:900px){.countdown-grid,.letter-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+  .topbar-tools{margin-left:0}
+  .install-btn{display:none}
+  .topbar{min-height:65px}
+  .story-nav{top:var(--topbar-h);padding:10px 16px;border-radius:0;margin:0 -16px 18px;width:calc(100% + 32px);justify-content:flex-start;background:#fff5f8}
+  .story-nav button{padding:12px 16px;font-size:13px}
+  .story-section,.movie-night-card,.memories-section{scroll-margin-top:calc(var(--topbar-h) + var(--story-nav-h) + 16px)}
+  .countdown-grid,.letter-list{grid-template-columns:1fr}
+  .install-banner{flex-direction:column;align-items:stretch}
+}

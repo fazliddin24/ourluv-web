@@ -3,22 +3,34 @@
 
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="theme-color" content="#fff5f7">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#f6f1ea">
+    <script>
+      try {
+        const saved = localStorage.getItem("lovestory_theme");
+        const theme = saved === "dark" || saved === "light" ? saved : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.dataset.theme = theme;
+      } catch (_) {}
+    </script>
+    <meta name="apple-mobile-web-app-capable" content="yes">
     <title>LoveStory — Super Admin</title>
-    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="icon" type="image/png" href="icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <link rel="manifest" href="manifest.webmanifest">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="theme.css?v=story-5">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
-<body>
+<body data-page="admin">
     <div class="admin-shell">
-        <header><a class="brand" href="index.html">♥ LoveStory</a><span class="admin-label">SUPER ADMIN</span><button
-                id="logout" class="ghost hidden">Chiqish</button></header>
+        <header><a class="brand" href="index.html">♥ LoveStory</a><span class="admin-label">SUPER ADMIN</span>
+            <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Qorong‘u rejim">Qorong‘u</button>
+            <button id="logout" class="ghost hidden">Chiqish</button></header>
         <main>
             <section id="loading" class="panel">
                 <p>Admin ruxsati tekshirilmoqda…</p>
@@ -144,7 +156,10 @@
             </section>
         </main>
     </div>
+    <script src="theme.js?v=story-5"></script>
+    <script src="i18n.js?v=story-5"></script>
     <script src="admin.js"></script>
+    <script src="pwa.js?v=story-5"></script>
 </body>
 
 </html>
