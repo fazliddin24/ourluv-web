@@ -32,7 +32,10 @@ assert(manifest.icons.some(icon => icon.sizes === "192x192"), "192 icon missing"
 assert(manifest.icons.some(icon => icon.sizes === "512x512"), "512 icon missing");
 
 const sw = fs.readFileSync(path.join(SITE, "sw.js"), "utf8");
-assert(sw.includes("lovestory-shell-v5") && sw.includes("index.html"), "Service worker shell missing");
+assert(sw.includes("lovestory-shell-v6") && sw.includes("index.html"), "Service worker shell missing");
+const themeCss = fs.readFileSync(path.join(SITE, "theme.css"), "utf8");
+assert(themeCss.includes('url("tulips.jpg") center / cover no-repeat') && themeCss.includes("position: fixed"), "Full-page tulip background missing");
+assert(!themeCss.includes('url("tulips.jpg") right center / auto 100%'), "Small stuck tulip strip should be removed");
 
 const sandbox = {
   localStorage: { store: {}, getItem(k) { return this.store[k] || null; }, setItem(k, v) { this.store[k] = String(v); } },

@@ -32,18 +32,22 @@ html[data-theme="dark"] {
   --nav: #241c20;
   color-scheme: dark;
 }
-html, body { background: var(--bg); color: var(--text); }
-body {
+html, body { background: transparent; color: var(--text); }
+body { position: relative; }
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
   background:
-    radial-gradient(ellipse at 12% 0%, rgba(169, 120, 82, .16), transparent 36%),
-    radial-gradient(ellipse at 90% 18%, rgba(141, 61, 77, .1), transparent 32%),
-    linear-gradient(180deg, var(--bg-soft), var(--bg));
+    linear-gradient(180deg, rgba(246, 241, 234, .7), rgba(246, 241, 234, .82)),
+    url("tulips.jpg") center / cover no-repeat;
 }
-html[data-theme="dark"] body {
+html[data-theme="dark"] body::before {
   background:
-    radial-gradient(ellipse at 10% 0%, rgba(141, 61, 77, .22), transparent 34%),
-    radial-gradient(ellipse at 88% 12%, rgba(169, 120, 82, .12), transparent 30%),
-    linear-gradient(180deg, #1b1518, #120f11);
+    linear-gradient(180deg, rgba(18, 15, 17, .78), rgba(18, 15, 17, .88)),
+    url("tulips.jpg") center / cover no-repeat;
 }
 .topbar {
   background: var(--topbar) !important;
@@ -54,27 +58,17 @@ html[data-theme="dark"] body {
 .hero h1, .how-section h2, .auth-card h2, .workspace-heading h2, .section-heading h2, h2, h3 { color: var(--text); }
 .hero-copy, .muted, .steps p, .memory-body p, .letter-card p { color: var(--muted) !important; }
 .hero {
-  background:
-    linear-gradient(90deg, rgba(246, 241, 234, .94), rgba(246, 241, 234, .72) 48%, rgba(246, 241, 234, .28)),
-    url("heart-lights.jpg") center / cover !important;
+  background: linear-gradient(90deg, rgba(246, 241, 234, .42), rgba(246, 241, 234, .12)) !important;
 }
 html[data-theme="dark"] .hero {
-  background:
-    linear-gradient(90deg, rgba(22, 18, 20, .92), rgba(22, 18, 20, .7) 50%, rgba(22, 18, 20, .42)),
-    url("heart-lights.jpg") center / cover !important;
+  background: linear-gradient(90deg, rgba(18, 15, 17, .38), rgba(18, 15, 17, .16)) !important;
 }
 .how-section {
-  background:
-    linear-gradient(90deg, var(--bg-soft), rgba(246, 241, 234, .88)),
-    url("tulips.jpg") right center / auto 100% no-repeat,
-    var(--bg) !important;
+  background: transparent !important;
   border-color: var(--line) !important;
 }
 html[data-theme="dark"] .how-section {
-  background:
-    linear-gradient(90deg, rgba(22, 18, 20, .94), rgba(22, 18, 20, .82)),
-    url("tulips.jpg") right center / auto 100% no-repeat,
-    var(--bg) !important;
+  background: transparent !important;
 }
 .steps article, .auth-card, .setup-card, .upload-panel, .invite-card, .memory-card, .movie-night-card,
 .story-form, .countdown-card, .letter-card, .workspace-heading, .language-entry, .install-banner,
@@ -131,7 +125,7 @@ html[data-theme="dark"] .auth-tabs { background: var(--accent-soft) !important; 
 html[data-theme="dark"] .auth-tab { color: var(--muted) !important; }
 html[data-theme="dark"] .auth-tab.active { background: var(--surface-strong) !important; color: var(--text) !important; }
 html[data-theme="dark"] .dropzone { background: var(--accent-soft); }
-.admin-shell, body[data-page="admin"] { background: var(--bg); color: var(--text); }
+.admin-shell, body[data-page="admin"] { background: transparent; color: var(--text); }
 html[data-theme="dark"] .panel, html[data-theme="dark"] .metrics article, html[data-theme="dark"] .tab {
   background: var(--surface) !important;
   color: var(--text);
