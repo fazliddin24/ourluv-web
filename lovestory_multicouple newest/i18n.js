@@ -448,7 +448,6 @@ function bindLanguageSwitcher() {
 }
 function setupLanguageEntry() {
   const entry = document.getElementById("languageEntry");
-  const chosen = localStorage.getItem(LOVE_LANG_CHOSEN_KEY) || localStorage.getItem(LOVE_LANG_KEY);
   if (!entry) {
     applyLoveLanguage();
     return;
@@ -462,12 +461,6 @@ function setupLanguageEntry() {
       if (typeof loadLoveAnnouncements === "function") loadLoveAnnouncements();
     });
   });
-  if (chosen) {
-    entry.dataset.chosen = "true";
-    applyLoveLanguage();
-    if (typeof loadLoveAnnouncements === "function") loadLoveAnnouncements();
-    return;
-  }
   entry.showModal();
   [...entry.querySelectorAll("button")].find(button => button.dataset.entryLanguage === loveLanguage)?.focus();
   applyLoveLanguage();

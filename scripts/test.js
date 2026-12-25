@@ -8,9 +8,9 @@ function assert(condition, message) {
 }
 
 const html = fs.readFileSync(path.join(SITE, "index.html"), "utf8");
-assert(html.includes('data-lang="uz"') && html.includes('data-lang="ru"') && html.includes('data-lang="en"'), "Language switcher missing");
+assert(html.includes('id="languageEntry"') && html.includes('data-entry-language="uz"') && html.includes('data-entry-language="ru"') && html.includes('data-entry-language="en"'), "Language entry dialog missing");
+assert(!html.includes("gallerySection") && !html.includes("Foto galereya va xotiralar"), "Gallery section should be removed");
 assert(html.includes("Hikoyamiz va muhim sanalar"), "Timeline section missing");
-assert(html.includes("Foto galereya va xotiralar"), "Gallery section missing");
 assert(html.includes("Sevgi maktublari va eslatmalar"), "Letters section missing");
 assert(html.includes("Muhim sanalarga teskari sanoq"), "Countdown section missing");
 assert(html.includes("Yopiq — faqat ikkimiz uchun"), "Private couple label missing");
@@ -18,7 +18,7 @@ assert(html.includes("manifest.webmanifest"), "Manifest link missing");
 assert(html.includes("Birga kino") && html.includes("Bizning xotiralar"), "Existing sections missing");
 
 const movie = fs.readFileSync(path.join(SITE, "movie.html"), "utf8");
-assert(movie.includes('data-lang="en"'), "Movie page language switcher missing");
+assert(movie.includes("Birga kino"), "Movie page missing");
 
 const sql = fs.readFileSync(path.join(SITE, "love_story_features_migration.sql"), "utf8");
 assert(sql.includes("love_milestones") && sql.includes("love_letters") && sql.includes("love_special_dates"), "Story tables missing");
@@ -31,7 +31,7 @@ assert(manifest.icons.some(icon => icon.sizes === "192x192"), "192 icon missing"
 assert(manifest.icons.some(icon => icon.sizes === "512x512"), "512 icon missing");
 
 const sw = fs.readFileSync(path.join(SITE, "sw.js"), "utf8");
-assert(sw.includes("lovestory-shell-v2") && sw.includes("index.html"), "Service worker shell missing");
+assert(sw.includes("lovestory-shell-v3") && sw.includes("index.html"), "Service worker shell missing");
 
 const sandbox = {
   localStorage: { store: {}, getItem(k) { return this.store[k] || null; }, setItem(k, v) { this.store[k] = String(v); } },

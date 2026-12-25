@@ -1,4 +1,4 @@
-// Private couple story: milestones, gallery, letters, countdowns.
+// Private couple story: milestones, letters, countdowns.
 const STORY_TABLES = {
   milestones: "love_milestones",
   letters: "love_letters",
@@ -10,8 +10,7 @@ let storyDates = [];
 let storyFallback = false;
 let storyCountdownTimer = 0;
 let editingMilestoneId = "";
-let galleryLightbox = [];
-let galleryIndex = 0;
+let storyNavSpyBound = false;
 
 function storyStoreKey() {
   return currentCouple ? `lovestory.story.v1:${currentCouple.id}` : "";
@@ -150,10 +149,10 @@ function clearStoryFeatures() {
 
 function renderStoryFeatures() {
   renderTimeline();
-  renderGallery();
   renderLetters();
   renderCountdowns();
   applyLoveLanguage();
+  syncStoryNav();
 }
 
 function renderTimeline() {
@@ -171,7 +170,7 @@ function renderTimeline() {
         <div class="memory-date">${formatDate(item.milestone_date)}</div>
         <h3>${escapeHtml(item.title)}</h3>
         <p>${escapeHtml(item.story || "")}</p>
-        ${item.photoUrl ? `<button class="timeline-photo" type="button" data-gallery-src="${escapeHtml(item.photoUrl)}" data-gallery-title="${escapeHtml(item.title)}" data-gallery-caption="${escapeHtml(item.story || "")}" data-gallery-date="${escapeHtml(item.milestone_date)}"><img src="${escapeHtml(item.photoUrl)}" alt="${escapeHtml(item.title)}"></button>` : ""}
+        ${item.photoUrl ? `<button class="timeline-photo" type="button" data-photo-src="${escapeHtml(item.photoUrl)}" data-photo-title="${escapeHtml(item.title)}" data-photo-caption="${escapeHtml(item.story || "")}" data-photo-date="${escapeHtml(item.milestone_date)}"><img src="${escapeHtml(item.photoUrl)}" alt="${escapeHtml(item.title)}"></button>` : ""}
         <div class="story-actions">
           <button class="soft-btn" type="button" data-edit-milestone="${escapeHtml(item.id)}">Tahrirlash</button>
           <button class="outline-btn" type="button" data-delete-milestone="${escapeHtml(item.id)}">O‘chirish</button>
@@ -180,43 +179,51 @@ function renderTimeline() {
     </article>`).join("");
 }
 
-function galleryItems() {
-  const photos = memories.filter(item => item.file_type?.startsWith("image/") && item.mediaUrl).map(item => ({
-    src: item.mediaUrl, title: item.title, caption: item.caption || "", date: item.memory_date, memoryId: item.id
-  }));
-  for (const item of storyMilestones) {
-    if (item.photoUrl) photos.push({ src: item.photoUrl, title: item.title, caption: item.story || "", date: item.milestone_date });
-  }
-  return photos.sort((a, b) => new Date(b.date) - new Date(a.date));
-}
-function renderGallery() {
-  const host = $("galleryGrid");
-  if (!host) return;
-  const items = galleryItems();
-  if (!items.length) {
-    host.innerHTML = `<div class="empty-state">Galereyada hali surat yo‘q. Xotiralarga rasm qo‘shing. ♡</div>`;
-    return;
-  }
-  host.innerHTML = items.map((item, index) => `
-    <button class="gallery-card" type="button" data-gallery-index="${index}">
-      <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.title)}" loading="lazy">
-      <span class="gallery-caption"><b>${escapeHtml(item.title)}</b><small>${formatDate(item.date)}</small><em>${escapeHtml(item.caption)}</em></span>
-    </button>`).join("");
-}
-function openGalleryLightbox(index) {
-  galleryLightbox = galleryItems();
-  galleryIndex = index;
-  const item = galleryLightbox[galleryIndex];
-  if (!item) return;
-  $("lightboxMedia").innerHTML = `<img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.title)}">`;
-  $("lightboxDate").textContent = formatDate(item.date);
-  $("lightboxTitle").textContent = item.title || "";
-  $("lightboxText").textContent = item.caption || "";
-  $("lightboxPosition").textContent = `${galleryIndex + 1} / ${galleryLightbox.length}`;
+function openStoryPhoto(photo) {
+  $("lightboxMedia").innerHTML = `<img src="${escapeHtml(photo.src)}" alt="${escapeHtml(photo.title)}">`;
+  $("lightboxDate").textContent = formatDate(photo.date);
+  $("lightboxTitle").textContent = photo.title || "";
+  $("lightboxText").textContent = photo.caption || "";
+  $("lightboxPosition").textContent = "";
   $("lightbox").classList.add("open");
   $("lightbox").setAttribute("aria-hidden", "false");
   document.body.classList.add("lightbox-open");
-  $("lightbox").dataset.mode = "gallery";
+  $("lightbox").dataset.mode = "story-photo";
+}
+function setStoryNavActive(id) {
+  const nav = $("storyNav");
+  if (!nav) return;
+  const previous = nav.querySelector("[data-story-jump].active")?.dataset.storyJump;
+  nav.querySelectorAll("[data-story-jump]").forEach(btn => {
+    const active = btn.dataset.storyJump === id;
+    btn.classList.toggle("active", active);
+    if (active) btn.setAttribute("aria-current", "true");
+    else btn.removeAttribute("aria-current");
+  });
+  if (previous !== id) {
+    nav.querySelector("[data-story-jump].active")?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  }
+}
+function syncStoryNav() {
+  const nav = $("storyNav");
+  if (!nav || $("couplePanel")?.classList.contains("hidden")) return;
+  const ids = [...nav.querySelectorAll("[data-story-jump]")].map(btn => btn.dataset.storyJump);
+  const marker = Math.max((nav.getBoundingClientRect().bottom || 160) + 72, window.innerHeight * 0.28);
+  let current = ids[0];
+  for (const id of ids) {
+    const section = document.getElementById(id);
+    if (section && section.getBoundingClientRect().top <= marker) current = id;
+  }
+  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8) {
+    current = ids[ids.length - 1];
+  }
+  setStoryNavActive(current);
+}
+function bindStoryNavSpy() {
+  if (storyNavSpyBound) return;
+  storyNavSpyBound = true;
+  window.addEventListener("scroll", syncStoryNav, { passive: true });
+  window.addEventListener("resize", syncStoryNav);
 }
 
 function renderLetters() {
@@ -305,9 +312,10 @@ function bindStoryUi() {
   $("storyNav").addEventListener("click", event => {
     const link = event.target.closest("[data-story-jump]");
     if (!link) return;
-    $("storyNav").querySelectorAll("[data-story-jump]").forEach(btn => btn.classList.toggle("active", btn === link));
+    setStoryNavActive(link.dataset.storyJump);
     document.getElementById(link.dataset.storyJump)?.scrollIntoView({ behavior: "smooth", block: "start" });
   });
+  bindStoryNavSpy();
   $("milestoneForm")?.addEventListener("submit", async event => {
     event.preventDefault();
     if (!currentCouple) return;
@@ -346,11 +354,14 @@ function bindStoryUi() {
   $("timelineList")?.addEventListener("click", async event => {
     const editId = event.target.closest("[data-edit-milestone]")?.dataset.editMilestone;
     const deleteId = event.target.closest("[data-delete-milestone]")?.dataset.deleteMilestone;
-    const photo = event.target.closest("[data-gallery-src]");
+    const photo = event.target.closest("[data-photo-src]");
     if (photo) {
-      const items = galleryItems();
-      const index = items.findIndex(item => item.src === photo.dataset.gallerySrc);
-      openGalleryLightbox(Math.max(0, index));
+      openStoryPhoto({
+        src: photo.dataset.photoSrc,
+        title: photo.dataset.photoTitle,
+        caption: photo.dataset.photoCaption,
+        date: photo.dataset.photoDate
+      });
     }
     if (editId) fillMilestoneForm(storyMilestones.find(item => item.id === editId));
     if (deleteId) {
@@ -360,10 +371,6 @@ function bindStoryUi() {
         renderStoryFeatures();
       } catch (error) { toast(error.message); }
     }
-  });
-  $("galleryGrid")?.addEventListener("click", event => {
-    const card = event.target.closest("[data-gallery-index]");
-    if (card) openGalleryLightbox(Number(card.dataset.galleryIndex));
   });
   $("letterForm")?.addEventListener("submit", async event => {
     event.preventDefault();
@@ -431,18 +438,6 @@ function bindStoryUi() {
       renderStoryFeatures();
     } catch (error) { toast(error.message); }
   });
-  $("lightboxPrev")?.addEventListener("click", event => {
-    if ($("lightbox").dataset.mode !== "gallery" || galleryLightbox.length < 2) return;
-    event.stopImmediatePropagation();
-    galleryIndex = (galleryIndex - 1 + galleryLightbox.length) % galleryLightbox.length;
-    openGalleryLightbox(galleryIndex);
-  }, true);
-  $("lightboxNext")?.addEventListener("click", event => {
-    if ($("lightbox").dataset.mode !== "gallery" || galleryLightbox.length < 2) return;
-    event.stopImmediatePropagation();
-    galleryIndex = (galleryIndex + 1) % galleryLightbox.length;
-    openGalleryLightbox(galleryIndex);
-  }, true);
   $("lightboxClose")?.addEventListener("click", () => { $("lightbox").dataset.mode = ""; });
 }
 

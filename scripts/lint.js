@@ -32,7 +32,7 @@ if (!checkBalanced("style.css", "{", "}")) {
 }
 
 const html = fs.readFileSync(path.join(SITE, "index.html"), "utf8");
-for (const id of ["languageEntry", "storyNav", "timelineSection", "gallerySection", "lettersSection", "countdownSection", "installBanner"]) {
+for (const id of ["languageEntry", "storyNav", "timelineSection", "lettersSection", "countdownSection", "installBanner"]) {
   if (!html.includes(`id="${id}"`) && !html.includes(`id='${id}'`)) {
     console.error("index.html missing", id);
     failed = true;

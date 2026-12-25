@@ -121,8 +121,8 @@ Qo‘shimcha autentifikatsiya yangilanishi uchun `USERNAME_AUTH_SETUP_UZ.md` fay
 
 ## Love story sections, three languages, and PWA
 
-- UZ / RU / EN switcher is always available; the first visit still offers a language choice.
-- Private couple space now includes milestones, a photo gallery, love letters, and live countdowns.
+- On entry, the original language dialog asks for Uzbek, English, or Russian.
+- Private couple space now includes milestones, love letters, and live countdowns.
 - Run `love_story_features_migration.sql` in Supabase so those new records sync for both partners. Until then the UI falls back to this device.
 - The site can be installed as an app (`manifest.webmanifest` + `sw.js`).
 

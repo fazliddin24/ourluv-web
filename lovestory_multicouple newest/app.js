@@ -630,7 +630,6 @@ async function loadMemories(cached = null) {
   } catch { clearWorkspaceCache(); }
   if (!cached || cached.name !== currentProfile.display_name ||
       JSON.stringify(cached.items) !== JSON.stringify(memories)) renderMemories();
-  if (typeof renderGallery === "function") renderGallery();
 }
 
 function mediaMarkup(item) {
