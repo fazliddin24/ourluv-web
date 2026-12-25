@@ -10,7 +10,8 @@ function assert(condition, message) {
 const html = fs.readFileSync(path.join(SITE, "index.html"), "utf8");
 assert(html.includes('id="languageEntry"') && html.includes('data-entry-language="uz"') && html.includes('data-entry-language="ru"') && html.includes('data-entry-language="en"'), "Language entry dialog missing");
 assert(!html.includes("gallerySection") && !html.includes("Foto galereya va xotiralar"), "Gallery section should be removed");
-assert(html.includes("Hikoyamiz va muhim sanalar"), "Timeline section missing");
+assert(!html.includes("timelineSection") && !html.includes("Hikoyamiz va muhim sanalar"), "Timeline section should be removed");
+assert(html.includes("data-theme-toggle"), "Theme toggle missing");
 assert(html.includes("Sevgi maktublari va eslatmalar"), "Letters section missing");
 assert(html.includes("Muhim sanalarga teskari sanoq"), "Countdown section missing");
 assert(html.includes("Yopiq — faqat ikkimiz uchun"), "Private couple label missing");
@@ -31,7 +32,7 @@ assert(manifest.icons.some(icon => icon.sizes === "192x192"), "192 icon missing"
 assert(manifest.icons.some(icon => icon.sizes === "512x512"), "512 icon missing");
 
 const sw = fs.readFileSync(path.join(SITE, "sw.js"), "utf8");
-assert(sw.includes("lovestory-shell-v4") && sw.includes("index.html"), "Service worker shell missing");
+assert(sw.includes("lovestory-shell-v5") && sw.includes("index.html"), "Service worker shell missing");
 
 const sandbox = {
   localStorage: { store: {}, getItem(k) { return this.store[k] || null; }, setItem(k, v) { this.store[k] = String(v); } },

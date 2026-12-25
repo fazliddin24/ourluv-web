@@ -1,10 +1,12 @@
-const CACHE = "lovestory-shell-v4";
+const CACHE = "lovestory-shell-v5";
 const SHELL = [
   "./",
   "./index.html",
   "./movie.html",
   "./admin.html",
   "./style.css",
+  "./theme.css",
+  "./theme.js",
   "./movie.css",
   "./admin.css",
   "./i18n.js",

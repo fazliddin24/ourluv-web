@@ -3,7 +3,7 @@ const path = require("path");
 const { spawnSync } = require("child_process");
 const { SITE } = require("./paths");
 
-const jsFiles = ["i18n.js", "app.js", "story.js", "pwa.js", "sw.js", "movie.js", "admin.js"];
+const jsFiles = ["i18n.js", "app.js", "story.js", "pwa.js", "sw.js", "movie.js", "admin.js", "theme.js"];
 let failed = false;
 
 for (const file of jsFiles) {
@@ -32,7 +32,7 @@ if (!checkBalanced("style.css", "{", "}")) {
 }
 
 const html = fs.readFileSync(path.join(SITE, "index.html"), "utf8");
-for (const id of ["languageEntry", "storyNav", "timelineSection", "lettersSection", "countdownSection", "installBanner"]) {
+for (const id of ["languageEntry", "storyNav", "lettersSection", "countdownSection", "installBanner"]) {
   if (!html.includes(`id="${id}"`) && !html.includes(`id='${id}'`)) {
     console.error("index.html missing", id);
     failed = true;

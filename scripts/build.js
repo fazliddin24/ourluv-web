@@ -3,7 +3,7 @@ const path = require("path");
 const { SITE } = require("./paths");
 
 const required = [
-  "index.html", "style.css", "app.js", "i18n.js", "story.js", "pwa.js", "sw.js",
+  "index.html", "style.css", "theme.css", "theme.js", "app.js", "i18n.js", "story.js", "pwa.js", "sw.js",
   "manifest.webmanifest", "movie.html", "movie.js", "admin.html",
   "love_story_features_migration.sql", "icons/icon-192.png", "icons/icon-512.png",
   "icons/apple-touch-icon.png"
