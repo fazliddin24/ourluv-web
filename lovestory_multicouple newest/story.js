@@ -194,16 +194,12 @@ function openStoryPhoto(photo) {
 function setStoryNavActive(id) {
   const nav = $("storyNav");
   if (!nav) return;
-  const previous = nav.querySelector("[data-story-jump].active")?.dataset.storyJump;
   nav.querySelectorAll("[data-story-jump]").forEach(btn => {
     const active = btn.dataset.storyJump === id;
     btn.classList.toggle("active", active);
     if (active) btn.setAttribute("aria-current", "true");
     else btn.removeAttribute("aria-current");
   });
-  if (previous !== id) {
-    nav.querySelector("[data-story-jump].active")?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
-  }
 }
 function syncStoryNav() {
   const nav = $("storyNav");
@@ -225,13 +221,39 @@ function syncStickyOffsets() {
   const nav = $("storyNav");
   if (topbar) document.documentElement.style.setProperty("--topbar-h", `${Math.round(topbar.getBoundingClientRect().height)}px`);
   if (nav) document.documentElement.style.setProperty("--story-nav-h", `${Math.round(nav.getBoundingClientRect().height)}px`);
+  syncStoryNavDock();
+}
+function syncStoryNavDock() {
+  const nav = $("storyNav");
+  const topbar = document.querySelector(".topbar");
+  if (!nav || !topbar || $("couplePanel")?.classList.contains("hidden")) {
+    nav?.classList.remove("is-docked");
+    return;
+  }
+  const docked = nav.getBoundingClientRect().top <= topbar.getBoundingClientRect().bottom + 1;
+  nav.classList.toggle("is-docked", docked);
+  if (docked) {
+    const parentLeft = nav.parentElement.getBoundingClientRect().left;
+    nav.style.width = `${document.documentElement.clientWidth}px`;
+    nav.style.marginLeft = `${Math.round(-parentLeft)}px`;
+    nav.style.marginRight = "0px";
+  } else {
+    nav.style.width = "";
+    nav.style.marginLeft = "";
+    nav.style.marginRight = "";
+  }
+  if (nav.scrollWidth <= nav.clientWidth + 1) nav.scrollLeft = 0;
 }
 function bindStoryNavSpy() {
   if (storyNavSpyBound) return;
   storyNavSpyBound = true;
   syncStickyOffsets();
-  window.addEventListener("scroll", syncStoryNav, { passive: true });
+  window.addEventListener("scroll", () => { syncStoryNavDock(); syncStoryNav(); }, { passive: true });
   window.addEventListener("resize", () => { syncStickyOffsets(); syncStoryNav(); });
+  $("storyNav")?.addEventListener("scroll", () => {
+    const nav = $("storyNav");
+    if (nav && nav.scrollWidth <= nav.clientWidth + 1) nav.scrollLeft = 0;
+  }, { passive: true });
 }
 
 function renderLetters() {
