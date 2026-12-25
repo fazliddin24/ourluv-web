@@ -149,8 +149,6 @@ function clearStoryFeatures() {
 }
 
 function renderStoryFeatures() {
-  const banner = $("storyFallbackBanner");
-  if (banner) banner.classList.toggle("hidden", !storyFallback);
   renderTimeline();
   renderGallery();
   renderLetters();
@@ -307,6 +305,7 @@ function bindStoryUi() {
   $("storyNav").addEventListener("click", event => {
     const link = event.target.closest("[data-story-jump]");
     if (!link) return;
+    $("storyNav").querySelectorAll("[data-story-jump]").forEach(btn => btn.classList.toggle("active", btn === link));
     document.getElementById(link.dataset.storyJump)?.scrollIntoView({ behavior: "smooth", block: "start" });
   });
   $("milestoneForm")?.addEventListener("submit", async event => {

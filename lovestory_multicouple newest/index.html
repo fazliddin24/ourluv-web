@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Pinyon+Script&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=story-1">
+  <link rel="stylesheet" href="style.css?v=story-2">
   <link rel="icon" type="image/png" href="icons/favicon-32.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -132,14 +132,13 @@
 
         <p class="private-story-chip">Yopiq — faqat ikkimiz uchun</p>
         <nav class="story-nav" id="storyNav" aria-label="Hikoya bo‘limlari">
-          <button type="button" data-story-jump="countdownSection">Sanalar</button>
-          <button type="button" data-story-jump="timelineSection">Hikoya</button>
-          <button type="button" data-story-jump="gallerySection">Galereya</button>
-          <button type="button" data-story-jump="lettersSection">Maktublar</button>
-          <button type="button" data-story-jump="movieNight">Kino</button>
-          <button type="button" data-story-jump="memoriesSection">Xotiralar</button>
+          <button type="button" class="active" data-story-jump="countdownSection"><span aria-hidden="true">⏳</span>Sanalar</button>
+          <button type="button" data-story-jump="timelineSection"><span aria-hidden="true">♡</span>Hikoya</button>
+          <button type="button" data-story-jump="gallerySection"><span aria-hidden="true">❀</span>Galereya</button>
+          <button type="button" data-story-jump="lettersSection"><span aria-hidden="true">✉</span>Maktublar</button>
+          <button type="button" data-story-jump="movieNight"><span aria-hidden="true">▶</span>Kino</button>
+          <button type="button" data-story-jump="memoriesSection"><span aria-hidden="true">♥</span>Xotiralar</button>
         </nav>
-        <p id="storyFallbackBanner" class="story-fallback hidden">Ma’lumotlar hozircha shu qurilmada saqlanmoqda. Juftingiz bilan sinxronlash uchun Supabase migratsiyasini ishga tushiring.</p>
 
         <div class="invite-card" id="inviteCard">
           <div><div class="section-tag">SHARE YOUR LITTLE WORLD</div><h3>Juftingizni taklif qiling</h3><p class="muted">Kodni yuboring. U ro‘yxatdan o‘tib, shu hikoyaga qo‘shila oladi.</p></div>
@@ -273,9 +272,9 @@
     </section>
   </div>
   <div id="toast" class="toast"></div>
-  <script src="i18n.js?v=story-1"></script>
-  <script src="app.js?v=story-1"></script>
-  <script src="story.js?v=story-1"></script>
-  <script src="pwa.js?v=story-1"></script>
+  <script src="i18n.js?v=story-2"></script>
+  <script src="app.js?v=story-2"></script>
+  <script src="story.js?v=story-2"></script>
+  <script src="pwa.js?v=story-2"></script>
 </body>
 </html>
