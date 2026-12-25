@@ -18,112 +18,10 @@ let toastTimer = null;
 let inviteCode = new URLSearchParams(location.search).get("invite") || "";
 
 
-// Lightweight client-side localization. Preference is remembered between visits.
-const LOVE_LANG_KEY = "lovestory_language";
-let loveLanguage = localStorage.getItem(LOVE_LANG_KEY) || "uz";
-const LOVE_TRANSLATIONS = {
-"♥ LOVESTORY YANGILIKLARI": ["♥ LOVESTORY NEWS", "♥ НОВОСТИ LOVESTORY"],
-"LoveStory bosh sahifa":["LoveStory home","Главная LoveStory"],"E’lonni yopish":["Close announcement","Закрыть объявление"],"Choose language":["Choose language","Выберите язык"],"Language":["Language","Язык"],
-"♥ SAYT TEST REJIMIDA ISHLAMOQDA":["♥ WEBSITE IN BETA","♥ САЙТ В ТЕСТОВОМ РЕЖИМЕ"],"♡ LOVE STORY — BETA":["♡ LOVE STORY — BETA","♡ LOVE STORY — БЕТА"],
-"YOUR LITTLE WORLD":["YOUR LITTLE WORLD","ВАШ МАЛЕНЬКИЙ МИР"],"SODDA. SHAXSIY. SIZNIKI.":["SIMPLE. PRIVATE. YOURS.","ПРОСТО. ЛИЧНО. ВАШЕ."],"WELCOME TO LOVESTORY":["WELCOME TO LOVESTORY","ДОБРО ПОЖАЛОВАТЬ В LOVESTORY"],"YOUR PRIVATE SPACE":["YOUR PRIVATE SPACE","ВАШЕ ЛИЧНОЕ ПРОСТРАНСТВО"],"LET'S MAKE IT YOURS":["LET'S MAKE IT YOURS","СОЗДАЙТЕ СВОЙ МИР"],"OUR LOVE STORY":["OUR LOVE STORY","НАША ИСТОРИЯ ЛЮБВИ"],"SHARE YOUR LITTLE WORLD":["SHARE YOUR LITTLE WORLD","ПОДЕЛИТЕСЬ ВАШИМ МИРОМ"],"THE LITTLE THINGS MATTER":["THE LITTLE THINGS MATTER","МЕЛОЧИ ИМЕЮТ ЗНАЧЕНИЕ"],
-"Qanday ishlaydi?":["How it works?","Как это работает?"],"Kirish":["Log in","Войти"],"Chiqish":["Log out","Выйти"],
-"Sayt test rejimida ishlamoqda":["The website is in beta","Сайт работает в тестовом режиме"],
-"Ikki qalb.":["Two hearts.","Два сердца."],"Bitta hikoya.":["One story.","Одна история."],
-"Eng qadrli lahzalaringiz, suratlaringiz va so‘zlaringiz uchun faqat ikkingizga tegishli kichik olam.":["A little world just for the two of you, for your most precious moments, photos and words.","Маленький мир только для вас двоих — для самых дорогих моментов, фотографий и слов."],
-"O‘z Love Story’ingni yarat":["Create your Love Story","Создать свою Love Story"],"SODDA. SHAXSIY. SIZNIKI.":["SIMPLE. PRIVATE. YOURS.","ПРОСТО. ЛИЧНО. ВАШЕ."],
-"Hikoyangizni birga yarating":["Create your story together","Создайте свою историю вместе"],"Hisob yarating":["Create an account","Создайте аккаунт"],
-"Email orqali ro‘yxatdan o‘ting va o‘z makoningizni oching.":["Sign up with your email and open your private space.","Зарегистрируйтесь по электронной почте и откройте своё личное пространство."],
-"Sevganingizni taklif qiling":["Invite your loved one","Пригласите любимого человека"],"Maxsus kod yoki havolani yuboring. Ikkinchi inson qo‘shilsin.":["Send a special code or link so your partner can join.","Отправьте специальный код или ссылку, чтобы ваш партнёр присоединился."],
-"Xotiralarni jamlang":["Collect your memories","Собирайте воспоминания"],"Suratlar, videolar, audio va eng go‘zal lahzalarni saqlang.":["Save photos, videos, audio and your most beautiful moments.","Сохраняйте фотографии, видео, аудио и самые прекрасные моменты."],
-"Bu hikoya sizniki.":["This story is yours.","Эта история — ваша."],"Hisob yaratildi. Emailingizga yuborilgan tasdiqlash havolasini bosing, keyin tizimga kiring.":["Account created. Click the confirmation link sent to your email, then log in.","Аккаунт создан. Перейдите по ссылке подтверждения из письма, затем войдите."],"Ismingizni kiriting.":["Enter your name.","Введите имя."],"Amalni bajarib bo‘lmadi.":["The action could not be completed.","Не удалось выполнить действие."],"Shaxsiy makonni yuklashda xatolik.":["There was a problem loading your private space.","Не удалось загрузить ваше личное пространство."],"Hisobingiz vaqtincha cheklangan. LoveStory administratori bilan bog‘laning.":["Your account is temporarily restricted. Contact the LoveStory administrator.","Ваш аккаунт временно ограничен. Свяжитесь с администратором LoveStory."],"Kirish yoki yangi hisob yaratish orqali boshlang.":["Get started by logging in or creating a new account.","Начните, войдя в аккаунт или создав новый."],
-"Ro‘yxatdan o‘tish":["Sign up","Регистрация"],"Ismingiz":["Your name","Ваше имя"],"Ismingizni kiriting":["Enter your name","Введите имя"],
-"Email manzil":["Email address","Электронная почта"],"Parol":["Password","Пароль"],"Kamida 6 ta belgi":["At least 6 characters","Не менее 6 символов"],"Hisob yaratish ♡":["Create account ♡","Создать аккаунт ♡"],
-"To‘liq ismingiz":["Full name","Полное имя"],"Username":["Username","Имя пользователя"],"Username yoki email":["Username or email","Имя пользователя или email"],"Masalan: Fazliddin Aminov":["e.g. Fazliddin Aminov","Например: Фазлиддин Аминов"],"masalan: fazliddin":["e.g. fazliddin","например: fazliddin"],"Username yoki email manzilingiz":["Your username or email","Ваш username или email"],"Username 3–24 belgidan iborat bo‘lsin: faqat kichik lotin harflari, raqam va _ ishlating.":["Username must be 3–24 characters: lowercase Latin letters, numbers and _ only.","Имя пользователя должно содержать 3–24 символа: только строчные латинские буквы, цифры и _ ."],"To‘g‘ri email manzil kiriting.":["Enter a valid email address.","Введите корректный адрес электронной почты."],"Username yoki email manzilini kiriting.":["Enter your username or email.","Введите имя пользователя или email."],"Bu username band qilingan. Boshqasini tanlang.":["That username is already taken. Choose another.","Это имя пользователя уже занято. Выберите другое."],"Hisob yaratildi. Emailingizga yuborilgan tasdiqlash havolasini bosing, keyin username yoki email bilan kiring.":["Account created. Confirm your email using the link we sent, then log in with your username or email.","Аккаунт создан. Подтвердите email по ссылке из письма, затем войдите по имени пользователя или email."],"Username yoki parol noto‘g‘ri, yoxud email tasdiqlanmagan.":["Incorrect username or password, or email not confirmed.","Неверное имя пользователя или пароль, либо email не подтверждён."],
-"Faqat sizlar uchun":["Only for the two of you","Только для вас двоих"],"O‘z Love Story’ingni yarat":["Create your Love Story","Создать свою Love Story"],
-"Ismlaringizni va hikoyangiz boshlangan sanani kiriting.":["Enter your names and the date your story began.","Введите ваши имена и дату начала вашей истории."],"Sizga taklif yuborilgan ko‘rinadi. Kodni tasdiqlang yoki yangi hikoya yarating.":["It looks like you received an invitation. Confirm the code or create a new story.","Похоже, вы получили приглашение. Подтвердите код или создайте новую историю."],
-"Sizning ismingiz":["Your name","Ваше имя"],"Juftingizning ismi":["Your partner’s name","Имя партнёра"],"Masalan: Ali":["e.g. Alex","Например: Алекс"],"Masalan: Madina":["e.g. Maria","Например: Мария"],
-"Hikoyangiz boshlangan sana":["The date your story began","Дата начала вашей истории"],"Hikoyangiz haqida":["About your story","О вашей истории"],"(ixtiyoriy)":["(optional)","(необязательно)"],"Qanday tanishgansiz? Bu yerga o‘z hikoyangizni yozing...":["How did you meet? Write your story here...","Как вы познакомились? Напишите вашу историю здесь..."],
-"Bizning hikoyamizni yaratish ♥":["Create our story ♥","Создать нашу историю ♥"],"yoki":["or","или"],"Sizga yuborilgan taklif kodini kiriting":["Enter the invitation code you received","Введите полученный код приглашения"],"Masalan: A1B2C3D4":["e.g. A1B2C3D4","Например: A1B2C3D4"],"Taklifga qo‘shilish":["Join the invitation","Присоединиться по приглашению"],
-"Salom,":["Hello,","Привет,"],"Sizning hikoyangiz":["Your story","Ваша история"],"Bizning hikoyamiz. Avvalgi xotiralarimiz shu yerda saqlanadi.":["Our story. Our memories are kept here.","Наша история. Здесь хранятся наши воспоминания."],
-"Juftingizni taklif qiling":["Invite your partner","Пригласите партнёра"],"Kodni yuboring. U ro‘yxatdan o‘tib, shu hikoyaga qo‘shila oladi.":["Send the code. They can sign up and join this story.","Отправьте код. Партнёр сможет зарегистрироваться и присоединиться к этой истории."],"Kodni nusxalash":["Copy code","Скопировать код"],"Taklif havolasini nusxalash":["Copy invitation link","Скопировать ссылку-приглашение"],
-"Bizning xotiralar":["Our memories","Наши воспоминания"],"Har bir surat — bir hikoya.":["Every photo tells a story.","Каждая фотография — это история."],"Yangi xotira qo‘shish":["Add a new memory","Добавить воспоминание"],"＋ Faylni tanlang":["＋ Choose a file","＋ Выбрать файл"],"Rasm, video yoki audio · maksimal 50 MB":["Image, video or audio · max 50 MB","Фото, видео или аудио · максимум 50 МБ"],"Xotira nomi":["Memory title","Название воспоминания"],"Birinchi uchrashuvimiz":["Our first meeting","Наша первая встреча"],"Sana":["Date","Дата"],"Bu lahza haqida yozing":["Write about this moment","Расскажите об этом моменте"],"Nimani his qilgandingiz?":["What did you feel?","Что вы чувствовали?"],"Xotirani saqlash ♥":["Save memory ♥","Сохранить воспоминание ♥"],"Eng yangilari":["Newest first","Сначала новые"],"Eng eskilari":["Oldest first","Сначала старые"],"Birinchi xotirangizni qo‘shing. ♡":["Add your first memory. ♡","Добавьте своё первое воспоминание. ♡"],
-"Joylagan:":["Posted by:","Добавил(а):"],"Xotira ko‘rish":["View memory","Просмотр воспоминания"],"Yopish":["Close","Закрыть"],"Kim yozmoqda?":["Who is writing?","Кто пишет?"],"Mehrli izoh...":["A lovely comment...","Тёплый комментарий..."],"Izoh yuborish":["Send comment","Отправить комментарий"],"To‘liq o‘qish ↗":["Read more ↗","Читать полностью ↗"],"LOVESTORY YANGILIKLARI":["LOVESTORY NEWS","НОВОСТИ LOVESTORY"],
-"Birga kino":["Watch together","Кино вместе"],
-"Masofada bo‘lsangiz ham, bir vaqtda kino tomosha qilish uchun kichik makoningiz.":["Your little space to watch a movie together, even when you're far apart.","Ваше маленькое пространство, чтобы смотреть кино одновременно, даже на расстоянии."],
-"♥ Xona yaratish":["♥ Create room","♥ Создать комнату"],
-"Xonaga qo‘shilish":["Join room","Присоединиться к комнате"],
-"SIZNING 6 BELGILI XONA KODINGIZ":["YOUR 6-CHARACTER ROOM CODE","ВАШ 6-СИМВОЛЬНЫЙ КОД КОМНАТЫ"],
-"Kodni nusxalash":["Copy code","Скопировать код"],
-"Bu hozircha dizayn va xona kodi prototipi. Haqiqiy ikki qurilmali video ulanish keyingi integratsiyada yoqiladi.":["This is currently a room-code prototype. Video connection between two devices will be enabled in a later integration.","Пока это прототип интерфейса и кода комнаты. Видеосвязь между двумя устройствами будет добавлена на следующем этапе."],
-"Juftingiz yuborgan kod":["Code sent by your partner","Код, который отправил ваш партнёр"],
-"Xonaga kirish":["Enter room","Войти в комнату"],
-"✦ Xona kodi 6 ta harf va raqamdan tuziladi. Video fayl/havola va sinxron tomosha qilish imkoniyati keyingi bosqichda ulanadi.":["✦ The room code contains 6 letters and numbers. Video files/links and synchronized playback will be added in the next stage.","✦ Код комнаты состоит из 6 букв и цифр. Видео и синхронный просмотр будут добавлены на следующем этапе."]
-};
-Object.assign(LOVE_TRANSLATIONS, {
-"XONA KODI":["ROOM CODE","КОД КОМНАТЫ"],"Fayl tanlash":["Choose file","Выбрать файл"],"Yuklash":["Load","Загрузить"],
-"yoki video havolasi (https://...mp4)":["or a video link (https://...mp4)","или ссылка на видео (https://...mp4)"],
-"Ikkalangiz bir xil film faylini tanlang. Play, pauza va surish avtomatik sinxronlanadi.":["Both of you pick the same movie file. Play, pause and seeking sync automatically.","Выберите один и тот же файл фильма. Пуск, пауза и перемотка синхронизируются автоматически."],
-"Juftingizni kutyapmiz…":["Waiting for your partner…","Ждём вашего партнёра…"]
-});
-function loveT(uz) {
-  if (loveLanguage === "uz") return uz;
-  const entry = LOVE_TRANSLATIONS[uz];
-  return entry ? entry[loveLanguage === "en" ? 0 : 1] : uz;
-}
-function translateTextValue(value) {
-  const raw = value;
-  const trimmed = raw.trim();
-  if (!trimmed) return raw;
-  let translated = loveT(trimmed);
-  if (translated === trimmed && trimmed.startsWith("Birgalikdagi sana: ")) translated = (loveLanguage === "en" ? "Together since: " : loveLanguage === "ru" ? "Вместе с: " : "Birgalikdagi sana: ") + trimmed.slice("Birgalikdagi sana: ".length);
-  if (translated === trimmed && trimmed.startsWith("kundan beri birgasiz")) translated = loveLanguage === "en" ? "days together" : loveLanguage === "ru" ? "дней вместе" : trimmed;
-  if (translated === trimmed && /^\d+ TA XOTIRA$/.test(trimmed)) translated = loveLanguage === "en" ? `${trimmed.match(/^\d+/)[0]} MEMORIES` : loveLanguage === "ru" ? `${trimmed.match(/^\d+/)[0]} ВОСПОМИНАНИЙ` : trimmed;
-  if (translated === trimmed && trimmed.startsWith("IZOHLAR · ")) translated = (loveLanguage === "en" ? "COMMENTS · " : loveLanguage === "ru" ? "КОММЕНТАРИИ · " : "IZOHLAR · ") + trimmed.split("·").slice(1).join("·").trim();
-  if (translated === trimmed && trimmed.startsWith("Salom, ")) translated = (loveLanguage === "en" ? "Hello, " : loveLanguage === "ru" ? "Привет, " : "Salom, ") + trimmed.slice(6);
-  return raw.replace(trimmed, translated);
-}
-function applyLoveLanguage() {
-  const selector = $("languageSelect");
-  if (selector) selector.value = loveLanguage;
-  document.documentElement.lang = loveLanguage;
-  document.title = loveLanguage === "en" ? "LoveStory — Two hearts, one story" : loveLanguage === "ru" ? "LoveStory — Два сердца, одна история" : "LoveStory — Ikki qalb, bitta hikoya";
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
-  for (const node of nodes) {
-    if (!node.__loveOriginal) node.__loveOriginal = node.nodeValue;
-    node.nodeValue = translateTextValue(node.__loveOriginal);
-  }
-  document.querySelectorAll("[placeholder]").forEach(el => {
-    if (!el.dataset.lovePlaceholder) el.dataset.lovePlaceholder = el.getAttribute("placeholder");
-    el.setAttribute("placeholder", loveT(el.dataset.lovePlaceholder));
-  });
-  document.querySelectorAll("[aria-label]").forEach(el => {
-    if (!el.dataset.loveAria) el.dataset.loveAria = el.getAttribute("aria-label");
-    el.setAttribute("aria-label", loveT(el.dataset.loveAria));
-  });
-}
 function applyMovieLanguage() {
-  const byId = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
-  // Restore localized labels that may have been changed by button actions.
-  const copyBtn = document.getElementById("copyMovieRoomCode");
-  if (copyBtn && !copyBtn.dataset.copied) copyBtn.textContent = loveT("Kodni nusxalash");
-  if (copyBtn?.dataset.copied === "true") copyBtn.textContent = movieMessage("copied");
-  const hint = document.getElementById("movieHostHint");
-  if (hint && hint.dataset.messageKey === "created") hint.textContent = movieMessage("created");
   const joinMsg = document.getElementById("movieJoinMessage");
   if (joinMsg?.dataset.messageKey) joinMsg.textContent = movieMessage(joinMsg.dataset.messageKey);
 }
-function setLoveLanguage(lang) {
-  loveLanguage = ["uz","en","ru"].includes(lang) ? lang : "uz";
-  localStorage.setItem(LOVE_LANG_KEY, loveLanguage);
-  applyLoveLanguage();
-  applyMovieLanguage();
-  renderLoveAnnouncements();
-}
-document.addEventListener("DOMContentLoaded", () => {
-  const entry = $("languageEntry"); if (entry) { entry.addEventListener("cancel", e => e.preventDefault()); entry.querySelectorAll("[data-entry-language]").forEach(button => button.addEventListener("click", () => { setLoveLanguage(button.dataset.entryLanguage); entry.dataset.chosen = "true"; entry.close(); loadLoveAnnouncements(); })); entry.showModal(); [...entry.querySelectorAll("button")].find(button => button.dataset.entryLanguage === loveLanguage)?.focus(); }
-    applyLoveLanguage();
-});
 
 // First-party, privacy-light analytics: random browser ID, no names/emails/IPs stored here.
 function getLoveVisitorId() {
@@ -177,8 +75,18 @@ function escapeHtml(value = "") {
   })[ch]);
 }
 function formatDate(value) {
-  const locale = loveLanguage === "en" ? "en-US" : loveLanguage === "ru" ? "ru-RU" : "uz-UZ";
-  return new Date(`${value}T00:00:00`).toLocaleDateString(locale, { day:"numeric",month:"long",year:"numeric" });
+  const date = new Date(`${value}T00:00:00`);
+  const months = {
+    uz: ["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentabr","oktabr","noyabr","dekabr"],
+    ru: ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"],
+    en: ["January","February","March","April","May","June","July","August","September","October","November","December"]
+  }[loveLanguage] || [];
+  const day = date.getDate();
+  const month = months[date.getMonth()] || "";
+  const year = date.getFullYear();
+  if (loveLanguage === "en") return `${month} ${day}, ${year}`;
+  if (loveLanguage === "ru") return `${day} ${month} ${year}`;
+  return `${day}-${month}, ${year}`;
 }
 function setAuthMode(mode) {
   authMode = mode;
@@ -215,7 +123,7 @@ setAuthMode("login");
 function updateTopNav() {
   $("publicNav").classList.toggle("hidden", !!currentUser);
   $("userNav").classList.toggle("hidden", !currentUser);
-  $("userEmail").textContent = currentUser?.user_metadata?.display_name || currentProfile?.display_name || "Foydalanuvchi";
+  $("userEmail").textContent = currentUser?.user_metadata?.display_name || currentProfile?.display_name || loveT("Foydalanuvchi");
 }
 function showWorkspace(show) {
   $("workspace").classList.toggle("hidden", !show);
@@ -272,7 +180,7 @@ async function loadCurrentCouple(result) {
   if (currentUser !== user) return;
   if (error) throw error;
   const couple = membership?.couples;
-  if (membership && !couple) throw new Error("Juftlik ma’lumotlari topilmadi.");
+  if (membership && !couple) throw new Error(loveT("Juftlik ma’lumotlari topilmadi."));
   const cached = readWorkspaceCache(user, couple);
   if (cached) {
     currentCouple = couple;
@@ -284,6 +192,7 @@ async function loadCurrentCouple(result) {
     $("inviteCard").classList.add("hidden");
     renderCouple();
     renderMemories();
+    if (typeof loadStoryFeatures === "function") loadStoryFeatures();
   }
   const members = (couple?.couple_members || []).slice()
     .sort((a,b) => Date.parse(a.joined_at) - Date.parse(b.joined_at));
@@ -320,6 +229,7 @@ async function loadCurrentCouple(result) {
   if (!cached || JSON.stringify(cached.names) !== JSON.stringify(coupleNames)) renderCouple();
   $("inviteCard").classList.add("hidden");
   await Promise.all([loadMemories(cached), members.length < 2 && refreshInvite()]);
+  if (typeof loadStoryFeatures === "function") await loadStoryFeatures();
 }
 // Canvas particle cover adapted from the supplied For You animation.
 // It keeps the starfield alive and renders the couple names in glowing Pinyon Script.
@@ -414,22 +324,22 @@ $("copyInviteBtn").addEventListener("click", async () => {
   const code = $("copyInviteBtn").dataset.code || $("inviteCodeDisplay").textContent;
   try {
     await navigator.clipboard.writeText(code);
-    toast(loveLanguage === "en" ? "Invitation code copied ♡" : loveLanguage === "ru" ? "Код приглашения скопирован ♡" : "Taklif kodi nusxalandi ♡");
+    toast(loveT("Taklif kodi nusxalandi ♡"));
   } catch {
-    toast(`Taklif kodi: ${code}`);
+    toast(`${loveT("Taklif kodi:")} ${code}`.replace("Taklif kodi:", loveLanguage === "en" ? "Invitation code:" : loveLanguage === "ru" ? "Код приглашения:" : "Taklif kodi:"));
   }
 });
 $("copyInviteLinkBtn").addEventListener("click", async () => {
   const code=$("copyInviteBtn").dataset.code || $("inviteCodeDisplay").textContent;
   const url=`${location.origin}${location.pathname}?invite=${encodeURIComponent(code)}#auth`;
-  try { await navigator.clipboard.writeText(url); toast(loveLanguage === "en" ? "Invitation link copied ♡" : loveLanguage === "ru" ? "Ссылка-приглашение скопирована ♡" : "Taklif havolasi nusxalandi ♡"); }
+  try { await navigator.clipboard.writeText(url); toast(loveT("Taklif havolasi nusxalandi ♡")); }
   catch { toast(url); }
 });
 
 $("authForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const button = $("authSubmit");
-  setBusy(button, true, loveLanguage === "en" ? "Please wait..." : loveLanguage === "ru" ? "Подождите..." : "Kuting...");
+  setBusy(button, true, loveT("Kuting..."));
   showMessage("authMessage", "");
   try {
     const password = $("password").value;
@@ -569,7 +479,7 @@ async function afterLogin() {
     applyLoveLanguage();
   } catch (error) {
     console.error("Workspace error:", error);
-    toast(error.message || "Shaxsiy makonni yuklashda xatolik.");
+    toast(loveT(error.message) || loveT("Shaxsiy makonni yuklashda xatolik."));
   }
 }
 
@@ -577,6 +487,7 @@ $("logoutBtn").addEventListener("click", async () => {
   const { error } = await supabaseClient.auth.signOut();
   if (error) return toast(error.message);
   currentUser = null; currentCouple = null; currentProfile = null; coupleNames = []; memories = [];
+  if (typeof clearStoryFeatures === "function") clearStoryFeatures();
   updateTopNav(); showWorkspace(false);
   $("couplePanel").classList.add("hidden");
   $("setupPanel").classList.add("hidden");
@@ -588,10 +499,10 @@ $("createCoupleForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!currentUser) return;
   const button = $("createCoupleBtn");
-  setBusy(button, true, "Yaratilmoqda...");
+  setBusy(button, true, loveT("Yaratilmoqda..."));
   try {
     const ownName = (currentProfile?.display_name || $("partnerOne").value).trim();
-    if (!ownName) throw new Error("Profilingizda ism topilmadi. Avval profilingizni to‘ldiring.");
+    if (!ownName) throw new Error(loveT("Profilingizda ism topilmadi. Avval profilingizni to‘ldiring."));
     const { data, error } = await supabaseClient.rpc("create_love_couple", {
       p_partner_one_name: ownName,
       p_partner_two_name: $("partnerTwo").value.trim(),
@@ -601,7 +512,7 @@ $("createCoupleForm").addEventListener("submit", async (event) => {
     if (error) throw error;
     inviteCode = "";
     await loadCurrentCouple();
-    toast("Sizning Love Story’ingiz yaratildi! ♡");
+    toast(loveT("Sizning Love Story’ingiz yaratildi! ♡"));
   } catch (error) {
     console.error("Couple create:", error);
     showMessage("setupMessage", error.message);
@@ -613,15 +524,15 @@ $("createCoupleForm").addEventListener("submit", async (event) => {
 $("joinCoupleForm").addEventListener("submit", async (event) => {
   event.preventDefault();
   const code = $("inviteCode").value.trim().toUpperCase();
-  if (!code) return showMessage("setupMessage", "Taklif kodini kiriting.");
+  if (!code) return showMessage("setupMessage", loveT("Taklif kodini kiriting."));
   const button = event.submitter || event.currentTarget.querySelector("button");
-  setBusy(button, true, "Tekshirilmoqda...");
+  setBusy(button, true, loveT("Tekshirilmoqda..."));
   try {
     const { error } = await supabaseClient.rpc("accept_love_invitation", { p_code: code });
     if (error) throw error;
     inviteCode = "";
     await loadCurrentCouple();
-    toast("Juftlikka muvaffaqiyatli qo‘shildingiz! ♥");
+    toast(loveT("Juftlikka muvaffaqiyatli qo‘shildingiz! ♥"));
   } catch (error) {
     console.error("Invite accept:", error);
     showMessage("setupMessage", error.message);
@@ -639,11 +550,11 @@ $("memoryForm").addEventListener("submit", async (event) => {
   if (!currentUser || !currentCouple) return;
   const file = $("mediaFile").files[0];
   if (!file) return;
-  if (file.size > 50*1024*1024) return showMessage("uploadMessage",loveLanguage === "en" ? "The file is larger than 50 MB." : loveLanguage === "ru" ? "Размер файла превышает 50 МБ." : "Fayl 50 MB dan katta.");
+  if (file.size > 50*1024*1024) return showMessage("uploadMessage", loveT("Fayl 50 MB dan katta."));
   if (!["image/","video/","audio/"].some(type => file.type.startsWith(type)))
-    return showMessage("uploadMessage",loveLanguage === "en" ? "Only images, videos or audio can be uploaded." : loveLanguage === "ru" ? "Можно загружать только фото, видео или аудио." : "Faqat rasm, video yoki audio yuklash mumkin.");
+    return showMessage("uploadMessage", loveT("Faqat rasm, video yoki audio yuklash mumkin."));
   const button = $("saveMemory");
-  setBusy(button,true,loveLanguage === "en" ? "Uploading..." : loveLanguage === "ru" ? "Загрузка..." : "Yuklanmoqda...");
+  setBusy(button,true, loveT("Yuklanmoqda..."));
   let uploadedPath = null;
   try {
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
@@ -663,11 +574,11 @@ $("memoryForm").addEventListener("submit", async (event) => {
     $("memoryDate").valueAsDate = new Date();
     $("filePreview").textContent = "";
     await loadMemories();
-    toast(loveLanguage === "en" ? "New memory saved ♥" : loveLanguage === "ru" ? "Новое воспоминание сохранено ♥" : "Yangi xotira saqlandi ♥");
+    toast(loveT("Yangi xotira saqlandi ♥"));
   } catch (error) {
     console.error("Memory upload:",error);
     if (uploadedPath) await supabaseClient.storage.from(BUCKET).remove([uploadedPath]);
-    showMessage("uploadMessage", error.message || (loveLanguage === "en" ? "Memory could not be saved." : loveLanguage === "ru" ? "Не удалось сохранить воспоминание." : "Xotira saqlanmadi."));
+    showMessage("uploadMessage", error.message || loveT("Xotira saqlanmadi."));
   } finally {
     setBusy(button,false);
   }
@@ -719,6 +630,7 @@ async function loadMemories(cached = null) {
   } catch { clearWorkspaceCache(); }
   if (!cached || cached.name !== currentProfile.display_name ||
       JSON.stringify(cached.items) !== JSON.stringify(memories)) renderMemories();
+  if (typeof renderGallery === "function") renderGallery();
 }
 
 function mediaMarkup(item) {
@@ -785,7 +697,7 @@ async function submitComment(event) {
     });
     if (error) throw error;
     await loadMemories();
-    toast(`${authorName} nomidan izoh saqlandi ♡`);
+    toast(loveLanguage === "en" ? `Comment saved as ${authorName} ♡` : loveLanguage === "ru" ? `Комментарий сохранён от имени ${authorName} ♡` : `${authorName} nomidan izoh saqlandi ♡`);
   } catch(error) {
     console.error("Comment:",error); toast(error.message);
   } finally { setBusy(button,false); }
@@ -805,6 +717,7 @@ function openLightbox(id) {
   $("lightbox").classList.add("open");
   $("lightbox").setAttribute("aria-hidden","false");
   document.body.classList.add("lightbox-open");
+  $("lightbox").dataset.mode = "memory";
 }
 function renderLightbox() {
   const item=lightboxList[lightboxIndex]; if(!item)return;
@@ -857,7 +770,7 @@ async function initializeApp() {
     currentUser=data.session?.user||null;
     if(currentUser) await afterLogin();
   } catch(error) {
-    console.error("Init:",error); toast(error.message||"Ulanishda xatolik.");
+    console.error("Init:",error); toast(error.message||loveT("Ulanishda xatolik."));
   }
 }
 initializeApp();

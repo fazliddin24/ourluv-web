@@ -10,3 +10,6 @@
 .announcement-language label{display:block;margin:10px 0;color:#51434a}
 .announcement-language input,.announcement-language textarea{width:100%;box-sizing:border-box;margin-top:7px}
 .announcement-language textarea{resize:vertical;min-height:86px}
+.lang-switch{display:inline-flex;padding:3px;border:1px solid #f0d5de;border-radius:999px;background:#fff;gap:2px}
+.lang-switch button{border:0;background:transparent;color:#a63b62;font-size:11px;font-weight:800;padding:6px 9px;border-radius:999px;cursor:pointer}
+.lang-switch button.active,.lang-switch button[aria-pressed="true"]{background:#d94f78;color:#fff}

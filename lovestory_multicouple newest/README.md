@@ -119,6 +119,13 @@ Gemini/AI tarjima Edge Function ushbu versiyadan olib tashlangan. `announcement_
 Qo‘shimcha autentifikatsiya yangilanishi uchun `USERNAME_AUTH_SETUP_UZ.md` fayliga qarang. Unga mos `username_auth_migration.sql` va `supabase/functions/username_login/` Edge Function qo‘shilgan. SQL migratsiya va Edge Function deploy qilinmaguncha username login ishlamaydi; email login ham yangi Edge Function orqali ishlaydi. `service_role` kalitini faqat Supabase Edge Function secrets ichida saqlang.
 
 
+## Love story sections, three languages, and PWA
+
+- UZ / RU / EN switcher is always available; the first visit still offers a language choice.
+- Private couple space now includes milestones, a photo gallery, love letters, and live countdowns.
+- Run `love_story_features_migration.sql` in Supabase so those new records sync for both partners. Until then the UI falls back to this device.
+- The site can be installed as an app (`manifest.webmanifest` + `sw.js`).
+
 ## Latest update — profile-backed name and Birga kino prototype
 
 - The "Sizning ismingiz" field in couple creation is now filled from `public.love_profiles.display_name` for the signed-in user and is read-only.

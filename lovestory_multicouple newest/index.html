@@ -2,17 +2,24 @@
 <html lang="uz">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#fff5f7">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#d94f78">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="LoveStory">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="application-name" content="LoveStory">
   <title>LoveStory — Ikki qalb, bitta hikoya</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Pinyon+Script&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=cinema-3">
-  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="stylesheet" href="style.css?v=story-1">
+  <link rel="icon" type="image/png" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body>
+<body data-page="home">
 <dialog id="languageEntry" class="language-entry" aria-labelledby="languageEntryTitle"><div class="language-entry-inner"><span class="language-entry-mark" aria-hidden="true">♥</span><p class="language-entry-kicker">LOVESTORY</p><h2 id="languageEntryTitle">Tilni tanlang · Choose a language · Выберите язык</h2><div class="language-entry-options"><button type="button" data-entry-language="uz" lang="uz">O‘zbekcha</button><button type="button" data-entry-language="en" lang="en">English</button><button type="button" data-entry-language="ru" lang="ru">Русский</button></div></div></dialog>
   <div id="siteAnnouncements" class="announcement-overlay hidden" aria-live="polite" aria-hidden="true">
     <div class="announcement-backdrop" data-announcement-close></div>
@@ -28,6 +35,14 @@
   <header class="topbar">
     <a class="brand" href="#" aria-label="LoveStory bosh sahifa"><span>♥</span> LoveStory</a>
     <nav id="publicNav"><a href="#how">Qanday ishlaydi?</a><a href="#auth">Kirish</a></nav>
+    <div class="topbar-tools">
+      <div class="lang-switch" role="group" aria-label="Tilni tanlash">
+        <button type="button" data-lang="uz" aria-pressed="true">UZ</button>
+        <button type="button" data-lang="ru" aria-pressed="false">RU</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <button class="install-btn hidden" id="installAppBtn" type="button">Ilovani o‘rnatish</button>
+    </div>
     <div class="user-nav hidden" id="userNav">
       <span id="userEmail"></span>
       <button class="soft-btn" id="logoutBtn" type="button">Chiqish</button>
@@ -115,12 +130,75 @@
           <div class="cover-date" id="coupleSince"></div>
         </div>
 
+        <p class="private-story-chip">Yopiq — faqat ikkimiz uchun</p>
+        <nav class="story-nav" id="storyNav" aria-label="Hikoya bo‘limlari">
+          <button type="button" data-story-jump="countdownSection">Sanalar</button>
+          <button type="button" data-story-jump="timelineSection">Hikoya</button>
+          <button type="button" data-story-jump="gallerySection">Galereya</button>
+          <button type="button" data-story-jump="lettersSection">Maktublar</button>
+          <button type="button" data-story-jump="movieNight">Kino</button>
+          <button type="button" data-story-jump="memoriesSection">Xotiralar</button>
+        </nav>
+        <p id="storyFallbackBanner" class="story-fallback hidden">Ma’lumotlar hozircha shu qurilmada saqlanmoqda. Juftingiz bilan sinxronlash uchun Supabase migratsiyasini ishga tushiring.</p>
+
         <div class="invite-card" id="inviteCard">
           <div><div class="section-tag">SHARE YOUR LITTLE WORLD</div><h3>Juftingizni taklif qiling</h3><p class="muted">Kodni yuboring. U ro‘yxatdan o‘tib, shu hikoyaga qo‘shila oladi.</p></div>
           <div class="invite-actions"><code id="inviteCodeDisplay">••••••••</code><button class="outline-btn" id="copyInviteBtn" type="button">Kodni nusxalash</button><button class="soft-btn" id="copyInviteLinkBtn" type="button">Taklif havolasini nusxalash</button></div>
           <p id="inviteStatus" class="form-message"></p>
         </div>
 
+        <section class="story-section" id="countdownSection">
+          <div class="section-heading"><div><div class="section-tag">COUNT THE SWEET DAYS</div><h2>Muhim sanalarga teskari sanoq<span>♡</span></h2></div><p class="muted">Yaqinlashayotgan kunlarni birga kuting.</p></div>
+          <form id="dateForm" class="story-form">
+            <div class="form-grid">
+              <label>Sarlavha<input id="dateTitle" maxlength="120" required placeholder="Masalan: Birinchi sayohatimiz"></label>
+              <label>Sana<input id="dateValue" type="date" required></label>
+            </div>
+            <div class="form-grid">
+              <label>Sana turi<select id="dateKind"><option value="anniversary">Yubiley</option><option value="birthday">Tug‘ilgan kun</option><option value="custom">Maxsus sana</option></select></label>
+              <label>Yillik<select id="dateRepeat"><option value="yearly">Yillik</option><option value="once">Bir martalik</option></select></label>
+            </div>
+            <button class="primary-btn" type="submit">Sanani saqlash ♥</button>
+            <p id="dateMessage" class="form-message"></p>
+          </form>
+          <div id="countdownList" class="countdown-grid"></div>
+        </section>
+
+        <section class="story-section" id="timelineSection">
+          <div class="section-heading"><div><div class="section-tag">OUR CHAPTERS</div><h2>Hikoyamiz va muhim sanalar<span>♡</span></h2></div><p class="muted">Birga bosib o‘tgan yo‘lingizni sanalar bilan saqlang.</p></div>
+          <form id="milestoneForm" class="story-form">
+            <h3>Yangi muhim sana</h3>
+            <div class="form-grid">
+              <label>Sarlavha<input id="milestoneTitle" maxlength="120" required placeholder="Masalan: Birinchi sayohatimiz"></label>
+              <label>Sana<input id="milestoneDate" type="date" required></label>
+            </div>
+            <label>Hikoya<textarea id="milestoneStory" rows="3" maxlength="4000" placeholder="Bu kun haqida yozing..."></textarea></label>
+            <label>Surat (ixtiyoriy)<input id="milestonePhoto" type="file" accept="image/*"></label>
+            <div class="story-actions">
+              <button class="primary-btn" id="milestoneSubmit" type="submit">Muhim sanani saqlash ♥</button>
+              <button class="outline-btn hidden" id="milestoneCancel" type="button">Bekor qilish</button>
+            </div>
+            <p id="milestoneMessage" class="form-message"></p>
+          </form>
+          <div id="timelineList" class="timeline-list"></div>
+        </section>
+
+        <section class="story-section" id="gallerySection">
+          <div class="section-heading"><div><div class="section-tag">LIGHT ON OUR DAYS</div><h2>Foto galereya va xotiralar<span>♡</span></h2></div><p class="muted">Suratlaringizni ochib, izohlari bilan qayta his qiling.</p></div>
+          <div id="galleryGrid" class="gallery-grid"></div>
+        </section>
+
+        <section class="story-section" id="lettersSection">
+          <div class="section-heading"><div><div class="section-tag">WORDS WE KEEP</div><h2>Sevgi maktublari va eslatmalar<span>♡</span></h2></div><p class="muted">Yuragingizdagi so‘zlarni bir-biringiz uchun saqlang.</p></div>
+          <form id="letterForm" class="story-form">
+            <h3>Yangi maktub</h3>
+            <label>Maktub sarlavhasi<input id="letterTitle" maxlength="120" required placeholder="Masalan: Senga, kechki payt"></label>
+            <label>Maktub matni<textarea id="letterBody" rows="5" maxlength="8000" required placeholder="Bugun senga aytmoqchi bo‘lganlarim..."></textarea></label>
+            <button class="primary-btn" id="letterSubmit" type="submit">Maktubni saqlash ♥</button>
+            <p id="letterMessage" class="form-message"></p>
+          </form>
+          <div id="letterList" class="letter-list"></div>
+        </section>
 
         <section class="movie-night-card" id="movieNight">
           <span class="movie-night-art" aria-hidden="true"></span>
@@ -149,7 +227,7 @@
           </div>
           </section>
 
-        <section class="memories-section">
+        <section class="memories-section" id="memoriesSection">
           <div class="section-heading"><div><div class="section-tag">THE LITTLE THINGS MATTER</div><h2>Bizning xotiralar<span>♡</span></h2></div><p class="muted">Har bir surat — bir hikoya.</p></div>
           <section id="uploadPanel" class="upload-panel">
             <h3>Yangi xotira qo‘shish <span>＋</span></h3>
@@ -174,16 +252,30 @@
 
   <footer>MADE WITH <span>♥</span> FOR TWO</footer>
 
+  <div id="installBanner" class="install-banner hidden" role="dialog" aria-labelledby="installTitle">
+    <div>
+      <strong id="installTitle">LoveStory’ni telefoningizga o‘rnating</strong>
+      <p id="installHint">Tezroq ochiladi va alohida ilova kabi ishlaydi.</p>
+    </div>
+    <div class="install-banner-actions">
+      <button class="primary-btn" id="installConfirmBtn" type="button">O‘rnatish</button>
+      <button class="soft-btn" id="installLaterBtn" type="button">Keyinroq</button>
+    </div>
+  </div>
+
   <div id="lightbox" class="lightbox" aria-hidden="true">
     <div class="lightbox-backdrop" data-lightbox-close></div>
     <section class="lightbox-dialog" role="dialog" aria-modal="true" aria-label="Xotira ko‘rish">
       <button id="lightboxClose" class="lightbox-close" type="button" aria-label="Yopish">×</button>
-      <button id="lightboxPrev" class="lightbox-nav lightbox-prev" type="button">‹</button>
+      <button id="lightboxPrev" class="lightbox-nav lightbox-prev" type="button" aria-label="Oldingi">‹</button>
       <div class="lightbox-content"><div id="lightboxMedia" class="lightbox-media"></div><div class="lightbox-caption"><div id="lightboxDate" class="memory-date"></div><h3 id="lightboxTitle"></h3><p id="lightboxText"></p><div id="lightboxPosition" class="lightbox-position"></div></div></div>
-      <button id="lightboxNext" class="lightbox-nav lightbox-next" type="button">›</button>
+      <button id="lightboxNext" class="lightbox-nav lightbox-next" type="button" aria-label="Keyingi">›</button>
     </section>
   </div>
   <div id="toast" class="toast"></div>
-  <script src="app.js?v=workspace-cache-4"></script>
+  <script src="i18n.js?v=story-1"></script>
+  <script src="app.js?v=story-1"></script>
+  <script src="story.js?v=story-1"></script>
+  <script src="pwa.js?v=story-1"></script>
 </body>
 </html>

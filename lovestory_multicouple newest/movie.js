@@ -15,10 +15,15 @@ const fmt = (s) => {
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
   return (h ? `${h}:${String(m).padStart(2, "0")}` : `${m}`) + `:${String(r).padStart(2, "0")}`;
 };
-const clock = () => new Date().toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" });
+const clock = () => new Date().toLocaleTimeString(typeof loveLocale === "function" ? loveLocale() : "uz-UZ", { hour: "2-digit", minute: "2-digit" });
 const validUrl = (u) => /^https?:\/\/\S+$/i.test(u);
-function toast(text) { const el = $("toast"); el.textContent = text; el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 2500); }
-function fail(html) { $("roomError").innerHTML = html; $("roomError").classList.remove("hidden"); }
+function toast(text) { const el = $("toast"); el.textContent = typeof loveT === "function" ? loveT(text) : text; el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 2500); }
+function fail(html) { $("roomError").innerHTML = html; $("roomError").classList.remove("hidden"); if (typeof applyLoveLanguage === "function") applyLoveLanguage(); }
+function movieT(uz) { return typeof loveT === "function" ? loveT(uz) : uz; }
+function applyMovieLanguage() {
+  if (typeof applyLoveLanguage === "function") applyLoveLanguage();
+}
+window.addEventListener("lovestory:language", () => applyMovieLanguage());
 
 function addLog(text) {
   const li = document.createElement("li");
@@ -35,6 +40,20 @@ function addChat(name, text, mine) {
   const list = $("chatList"); list.appendChild(d); list.scrollTop = list.scrollHeight;
 }
 function describe({ name, action, time, prev }) {
+  if (loveLanguage === "en") {
+    if (action === "play") return `${name} continued at ${fmt(time)} ▶`;
+    if (action === "pause") return `${name} paused at ${fmt(time)} ⏸`;
+    if (action === "source") return `${name} chose a video 🎞`;
+    const delta = time - prev, abs = fmt(Math.abs(delta));
+    return `${name} seeked from ${fmt(prev)} to ${fmt(time)} (${abs} ${delta >= 0 ? "forward" : "back"})`;
+  }
+  if (loveLanguage === "ru") {
+    if (action === "play") return `${name} продолжил(а) с ${fmt(time)} ▶`;
+    if (action === "pause") return `${name} поставил(а) на паузу на ${fmt(time)} ⏸`;
+    if (action === "source") return `${name} выбрал(а) видео 🎞`;
+    const delta = time - prev, abs = fmt(Math.abs(delta));
+    return `${name} перемотал(а) с ${fmt(prev)} на ${fmt(time)} (${abs} ${delta >= 0 ? "вперёд" : "назад"})`;
+  }
   if (action === "play") return `${name} ${fmt(time)} da davom ettirdi ▶`;
   if (action === "pause") return `${name} ${fmt(time)} da to‘xtatdi ⏸`;
   if (action === "source") return `${name} video tanladi 🎞`;
@@ -58,15 +77,15 @@ video.addEventListener("seeked", () => { localAction("seek"); lastStable = video
 
 function showState(p) {
   const el = $("nowState"); if (!el) return;
-  if (p.action === "play") el.textContent = `▶ ${p.name}: ${fmt(p.time)} dan davom etmoqda`;
-  else if (p.action === "pause") el.textContent = `⏸ ${p.name}: ${fmt(p.time)} da to‘xtatdi`;
-  else if (p.action === "seek") el.textContent = `⏩ ${p.name}: ${fmt(p.time)} ga surdi`;
+  if (p.action === "play") el.textContent = loveLanguage === "en" ? `▶ ${p.name}: continuing from ${fmt(p.time)}` : loveLanguage === "ru" ? `▶ ${p.name}: продолжается с ${fmt(p.time)}` : `▶ ${p.name}: ${fmt(p.time)} dan davom etmoqda`;
+  else if (p.action === "pause") el.textContent = loveLanguage === "en" ? `⏸ ${p.name}: paused at ${fmt(p.time)}` : loveLanguage === "ru" ? `⏸ ${p.name}: пауза на ${fmt(p.time)}` : `⏸ ${p.name}: ${fmt(p.time)} da to‘xtatdi`;
+  else if (p.action === "seek") el.textContent = loveLanguage === "en" ? `⏩ ${p.name}: seeked to ${fmt(p.time)}` : loveLanguage === "ru" ? `⏩ ${p.name}: перемотка на ${fmt(p.time)}` : `⏩ ${p.name}: ${fmt(p.time)} ga surdi`;
 }
 function applyRemote(p) {
   if (p.action === "streamStart") {
     // Juftingiz film translyatsiyasini boshladi: biz tomoshabinmiz.
     isSender = false; viewerMode = true; video.removeAttribute("src"); video.load();
-    addLog(`${p.name} filmni ulashdi 🎞`);
+    addLog(loveLanguage === "en" ? `${p.name} shared the film 🎞` : loveLanguage === "ru" ? `${p.name} поделился(ась) фильмом 🎞` : `${p.name} filmni ulashdi 🎞`);
     rtcSend("ready", null, p.from);
     return;
   }
@@ -134,7 +153,7 @@ async function init() {
   if (!session) return fail('Avval tizimga kiring. <a href="index.html#auth">Kirish</a>');
   me = session.user;
   const { data: prof } = await db.from("love_profiles").select("display_name").eq("user_id", me.id).maybeSingle();
-  myName = prof?.display_name || me.user_metadata?.display_name || "Foydalanuvchi";
+  myName = prof?.display_name || me.user_metadata?.display_name || movieT("Foydalanuvchi");
   $("roomCode").textContent = code;
   $("roomApp").classList.remove("hidden");
 
@@ -146,19 +165,21 @@ async function init() {
         .on("presence", { event: "sync" }, () => {
       const n = Object.keys(channel.presenceState()).length;
       $("presence").textContent = n > 1 ? "Juftingiz xonada ♥" : "Juftingizni kutyapmiz…";
+      applyMovieLanguage();
       $("presence").classList.toggle("on", n > 1);
     })
     .on("presence", { event: "join" }, ({ key, newPresences }) => {
       if (key === tabId) return;
-      addLog(`${newPresences?.[0]?.name || "Juftingiz"} xonaga kirdi ♥`);
+      addLog(loveLanguage === "en" ? `${newPresences?.[0]?.name || movieT("Juftingiz")} joined the room ♥` : loveLanguage === "ru" ? `${newPresences?.[0]?.name || movieT("Juftingiz")} вошёл(ла) в комнату ♥` : `${newPresences?.[0]?.name || "Juftingiz"} xonaga kirdi ♥`);
       if (isSender && capStream) announceStream();
       else if (!viewerMode && video.src && !video.src.startsWith("blob:")) broadcast("ctl", { name: myName, from: tabId, action: "source", url: video.src });
     })
     .on("presence", { event: "leave" }, ({ key, leftPresences }) => {
-      if (key !== tabId) addLog(`${leftPresences?.[0]?.name || "Juftingiz"} xonadan chiqdi`);
+      if (key !== tabId) addLog(loveLanguage === "en" ? `${leftPresences?.[0]?.name || movieT("Juftingiz")} left the room` : loveLanguage === "ru" ? `${leftPresences?.[0]?.name || movieT("Juftingiz")} вышел(ла) из комнаты` : `${leftPresences?.[0]?.name || "Juftingiz"} xonadan chiqdi`);
     })
     .subscribe(async (status) => { if (status === "SUBSCRIBED") await channel.track({ name: myName }); });
   addLog("Xonaga kirdingiz");
+  applyMovieLanguage();
 }
 
 $("chatForm").addEventListener("submit", (e) => {
@@ -174,7 +195,7 @@ $("pickFile").addEventListener("change", (e) => {
   if (!f) return;
   closePc(); viewerMode = false; isSender = true; capStream = null;
   video.srcObject = null; video.src = URL.createObjectURL(f);
-  addLog(`Siz filmni tanladingiz: ${f.name}`);
+  addLog(loveLanguage === "en" ? `You chose the film: ${f.name}` : loveLanguage === "ru" ? `Вы выбрали фильм: ${f.name}` : `Siz filmni tanladingiz: ${f.name}`);
   video.addEventListener("loadedmetadata", () => {
     const cap = video.captureStream || video.mozCaptureStream;
     if (!cap) return toast("Bu brauzer film uzatishni qo‘llamaydi. Chrome yoki Edge ishlating.");
@@ -188,20 +209,21 @@ $("loadUrl").addEventListener("click", () => {
   closePc(); viewerMode = false; isSender = false; video.srcObject = null; video.src = url;
   broadcast("ctl", { name: myName, from: tabId, action: "source", url });
   addLog("Siz video havolasini yukladingiz");
+  applyMovieLanguage();
 });
 $("copyCode").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(code); toast("Kod nusxalandi ✓"); } catch { toast(code); }
 });
 window.addEventListener("beforeunload", () => { channel && db.removeChannel(channel); });
 init().catch((e) => { console.error(e); fail("Xonani ochishda xatolik: " + (e.message || "")); });
-video.addEventListener("loadstart", () => { video.hidden = true; $("playerEmpty").hidden = false; $("nowState").textContent = "Film yuklanmoqda..."; });
+video.addEventListener("loadstart", () => { video.hidden = true; $("playerEmpty").hidden = false; $("nowState").textContent = "Film yuklanmoqda..."; applyMovieLanguage(); });
 video.addEventListener("emptied", () => { video.hidden = true; $("playerEmpty").hidden = false; });
-video.addEventListener("loadedmetadata", () => { video.hidden = false; $("playerEmpty").hidden = true; $("nowState").textContent = "Film tayyor — ijro etish uchun play bosing."; });
-video.addEventListener("error", () => { if (!video.getAttribute("src")) return; video.hidden = true; $("playerEmpty").hidden = false; $("nowState").textContent = "Video ochilmadi. To'g'ridan-to'g'ri MP4 havolasi yoki faylni sinab ko'ring."; });
+video.addEventListener("loadedmetadata", () => { video.hidden = false; $("playerEmpty").hidden = true; $("nowState").textContent = "Film tayyor — ijro etish uchun play bosing."; applyMovieLanguage(); });
+video.addEventListener("error", () => { if (!video.getAttribute("src")) return; video.hidden = true; $("playerEmpty").hidden = false; $("nowState").textContent = "Video ochilmadi. To'g'ridan-to'g'ri MP4 havolasi yoki faylni sinab ko'ring."; applyMovieLanguage(); });
 
 const playerStage = $("playerStage"), fullscreenToggle = $("fullscreenToggle"), fullscreenMessages = $("fullscreenMessages");
 function stageIsFullscreen() { return document.fullscreenElement === playerStage || playerStage.classList.contains("expanded"); }
-function syncFullscreenUI() { const active = stageIsFullscreen(); fullscreenToggle.textContent = active ? "⤢ Chiqish" : "⛶ Katta ekran"; fullscreenToggle.setAttribute("aria-label", active ? "Katta ekrandan chiqish" : "Katta ekran"); fullscreenToggle.setAttribute("aria-pressed", String(active)); document.body.classList.toggle("movie-expanded", playerStage.classList.contains("expanded")); if (!active) fullscreenMessages.replaceChildren(); }
+function syncFullscreenUI() { const active = stageIsFullscreen(); fullscreenToggle.textContent = active ? "⤢ Chiqish" : "⛶ Katta ekran"; fullscreenToggle.setAttribute("aria-label", active ? "Katta ekrandan chiqish" : "Katta ekran"); fullscreenToggle.setAttribute("aria-pressed", String(active)); document.body.classList.toggle("movie-expanded", playerStage.classList.contains("expanded")); if (!active) fullscreenMessages.replaceChildren(); applyMovieLanguage(); }
 fullscreenToggle.addEventListener("click", async () => { if (document.fullscreenElement === playerStage) { await document.exitFullscreen(); return; } if (playerStage.classList.contains("expanded")) { playerStage.classList.remove("expanded"); syncFullscreenUI(); return; } if (playerStage.requestFullscreen) { try { await playerStage.requestFullscreen(); return; } catch (_) {} } playerStage.classList.add("expanded"); syncFullscreenUI(); });
 document.addEventListener("fullscreenchange", syncFullscreenUI);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && playerStage.classList.contains("expanded")) { playerStage.classList.remove("expanded"); syncFullscreenUI(); } });

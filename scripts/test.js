@@ -1,0 +1,62 @@
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+const { SITE } = require("./paths");
+
+function assert(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+const html = fs.readFileSync(path.join(SITE, "index.html"), "utf8");
+assert(html.includes('data-lang="uz"') && html.includes('data-lang="ru"') && html.includes('data-lang="en"'), "Language switcher missing");
+assert(html.includes("Hikoyamiz va muhim sanalar"), "Timeline section missing");
+assert(html.includes("Foto galereya va xotiralar"), "Gallery section missing");
+assert(html.includes("Sevgi maktublari va eslatmalar"), "Letters section missing");
+assert(html.includes("Muhim sanalarga teskari sanoq"), "Countdown section missing");
+assert(html.includes("Yopiq — faqat ikkimiz uchun"), "Private couple label missing");
+assert(html.includes("manifest.webmanifest"), "Manifest link missing");
+assert(html.includes("Birga kino") && html.includes("Bizning xotiralar"), "Existing sections missing");
+
+const movie = fs.readFileSync(path.join(SITE, "movie.html"), "utf8");
+assert(movie.includes('data-lang="en"'), "Movie page language switcher missing");
+
+const sql = fs.readFileSync(path.join(SITE, "love_story_features_migration.sql"), "utf8");
+assert(sql.includes("love_milestones") && sql.includes("love_letters") && sql.includes("love_special_dates"), "Story tables missing");
+assert(sql.includes("is_love_couple_member"), "RLS helper missing");
+assert(sql.includes("enable row level security"), "RLS enable missing");
+
+const manifest = JSON.parse(fs.readFileSync(path.join(SITE, "manifest.webmanifest"), "utf8"));
+assert(manifest.display === "standalone", "PWA display must be standalone");
+assert(manifest.icons.some(icon => icon.sizes === "192x192"), "192 icon missing");
+assert(manifest.icons.some(icon => icon.sizes === "512x512"), "512 icon missing");
+
+const sw = fs.readFileSync(path.join(SITE, "sw.js"), "utf8");
+assert(sw.includes("lovestory-shell-v1") && sw.includes("index.html"), "Service worker shell missing");
+
+const sandbox = {
+  localStorage: { store: {}, getItem(k) { return this.store[k] || null; }, setItem(k, v) { this.store[k] = String(v); } },
+  document: {
+    documentElement: {},
+    body: { dataset: { page: "home" } },
+    getElementById() { return null; },
+    querySelectorAll() { return []; },
+    addEventListener() {},
+    createTreeWalker() { return { nextNode() { return false; }, currentNode: null }; }
+  },
+  window: { dispatchEvent() {}, addEventListener() {} },
+  NodeFilter: { SHOW_TEXT: 4 },
+  CustomEvent: function CustomEvent() {},
+  console
+};
+sandbox.window.localStorage = sandbox.localStorage;
+vm.createContext(sandbox);
+vm.runInContext(fs.readFileSync(path.join(SITE, "i18n.js"), "utf8"), sandbox);
+assert(vm.runInContext('loveT("Kirish")', sandbox) === "Kirish", "Uzbek should remain default");
+vm.runInContext('setLoveLanguage("en")', sandbox);
+assert(vm.runInContext('loveT("Kirish")', sandbox) === "Log in", "English translation missing");
+vm.runInContext('setLoveLanguage("ru")', sandbox);
+assert(vm.runInContext('loveT("Kirish")', sandbox) === "Войти", "Russian translation missing");
+vm.runInContext('setLoveLanguage("en")', sandbox);
+assert(vm.runInContext('loveT("Sevgi maktublari va eslatmalar")', sandbox) === "Love letters and notes", "Letters translation missing");
+
+console.log("LoveStory tests passed.");

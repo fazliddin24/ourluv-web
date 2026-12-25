@@ -53,4 +53,5 @@ $('announcementForm').addEventListener('submit',async e=>{
 });
 $('announcementsList').addEventListener('click',async e=>{const b=e.target.closest('[data-announcement]');if(!b)return;if(!confirm('E’lonni o‘chirasizmi?'))return;try{await rpc('love_admin_delete_announcement',{p_id:b.dataset.announcement});await loadAnnouncements();msg('E’lon o‘chirildi.');}catch(err){msg(err.message);}});
 $('loadLogs').addEventListener('click',()=>loadLogs().catch(e=>msg(e.message)));
-db.auth.onAuthStateChange(()=>setTimeout(verifyAndLoad,0));verifyAndLoad();
+window.addEventListener("lovestory:language", () => { if (typeof applyLoveLanguage === "function") applyLoveLanguage(); });
+db.auth.onAuthStateChange(()=>setTimeout(async()=>{await verifyAndLoad(); if (typeof applyLoveLanguage==="function") applyLoveLanguage();},0));verifyAndLoad().then(()=>{ if (typeof applyLoveLanguage==="function") applyLoveLanguage(); });
