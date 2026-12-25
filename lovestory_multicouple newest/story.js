@@ -152,6 +152,7 @@ function renderStoryFeatures() {
   renderLetters();
   renderCountdowns();
   applyLoveLanguage();
+  syncStickyOffsets();
   syncStoryNav();
 }
 
@@ -219,11 +220,18 @@ function syncStoryNav() {
   }
   setStoryNavActive(current);
 }
+function syncStickyOffsets() {
+  const topbar = document.querySelector(".topbar");
+  const nav = $("storyNav");
+  if (topbar) document.documentElement.style.setProperty("--topbar-h", `${Math.round(topbar.getBoundingClientRect().height)}px`);
+  if (nav) document.documentElement.style.setProperty("--story-nav-h", `${Math.round(nav.getBoundingClientRect().height)}px`);
+}
 function bindStoryNavSpy() {
   if (storyNavSpyBound) return;
   storyNavSpyBound = true;
+  syncStickyOffsets();
   window.addEventListener("scroll", syncStoryNav, { passive: true });
-  window.addEventListener("resize", syncStoryNav);
+  window.addEventListener("resize", () => { syncStickyOffsets(); syncStoryNav(); });
 }
 
 function renderLetters() {

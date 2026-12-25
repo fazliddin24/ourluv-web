@@ -31,7 +31,7 @@ assert(manifest.icons.some(icon => icon.sizes === "192x192"), "192 icon missing"
 assert(manifest.icons.some(icon => icon.sizes === "512x512"), "512 icon missing");
 
 const sw = fs.readFileSync(path.join(SITE, "sw.js"), "utf8");
-assert(sw.includes("lovestory-shell-v3") && sw.includes("index.html"), "Service worker shell missing");
+assert(sw.includes("lovestory-shell-v4") && sw.includes("index.html"), "Service worker shell missing");
 
 const sandbox = {
   localStorage: { store: {}, getItem(k) { return this.store[k] || null; }, setItem(k, v) { this.store[k] = String(v); } },
